@@ -225,4 +225,4 @@ After a run finishes, email the PDF (attached) and a short summary (company, foc
 2. **Issuer branding (resolved: no branding).** Issuer name and footer stay optional config values, empty by default.
 3. **Default language (resolved: English).** German stays available per run (`--lang de`) or in config. Default region: Basel.
 4. **Delivery (resolved: automatic email).** Every finished report is also emailed to the owner. The recipient address lives in the local, git-ignored config, never in the repo. See T-25.
-5. **Model and budget:** Which Claude model and what maximum cost per run are acceptable?
+5. **Model and budget (resolved).** Default `claude-sonnet-5-5`, Opus 5.5 optional per run. Hard limits per run: 2,000,000 input tokens, 200,000 output tokens, 40 web searches (worst case about $6.40 on Sonnet). Revisit after the first real run (T-23).

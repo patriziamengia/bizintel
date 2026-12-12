@@ -21,7 +21,9 @@ def test_missing_config_writes_defaults(tmp_path):
     assert cfg.radius_km == 10
     assert cfg.language == "en"
     assert cfg.model == DEFAULT_MODEL
-    assert cfg.max_searches_per_run == 30
+    assert cfg.max_searches_per_run == 40
+    assert cfg.max_input_tokens_per_run == 2_000_000
+    assert cfg.max_output_tokens_per_run == 200_000
     assert cfg.watchlist == []
     assert cfg.issuer.name is None  # no branding by default
     assert (cfg.region.name, cfg.region.lat, cfg.region.lon) == ("Basel", 47.5596, 7.5886)

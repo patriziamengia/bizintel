@@ -46,7 +46,7 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 
 - Defaults when the file is missing: empty watchlist, region Basel (47.5596, 7.5886) with
   radius 10 km, no function focus, English, no issuer branding, `claude-sonnet-5-5`,
-  30 searches per run.
+  40 searches, 2,000,000 input and 200,000 output tokens per run.
 - Fields may be left out; missing ones take the default. Unknown fields are an error, which
   catches typos such as `radius` for `region.radius_km`.
 - An invalid file is never overwritten. The error lists the file and every bad field.
@@ -70,5 +70,5 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 - Answered 12.12.2026: no branding; English reports; default region Basel.
 - Answered 12.12.2026: delivery is automatic email to the owner (new ticket T-25). The recipient
   address is kept in the local config only, not in the repo.
-- Still open: model/budget (question 5). Current assumption: `claude-sonnet-5-5`, budget set in
-  config (T-24).
+- Answered 12.12.2026: model `claude-sonnet-5-5` by default; hard limits per run of 2,000,000 input
+  tokens, 200,000 output tokens and 40 searches (config values, enforced in T-24).

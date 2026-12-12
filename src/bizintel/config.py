@@ -49,7 +49,10 @@ class Config(BaseModel):
     language: Literal["de", "en"] = "en"
     issuer: Issuer = Field(default_factory=Issuer)
     model: NonEmptyStr = DEFAULT_MODEL
-    max_searches_per_run: int = Field(default=30, ge=1, le=200)
+    # Hard limits per run (owner decision 12.12.2026): worst case about $6.40 on Sonnet 5.5.
+    max_searches_per_run: int = Field(default=40, ge=1, le=200)
+    max_input_tokens_per_run: int = Field(default=2_000_000, ge=10_000)
+    max_output_tokens_per_run: int = Field(default=200_000, ge=1_000)
 
     @field_validator("model")
     @classmethod
