@@ -55,9 +55,9 @@ class Category(StrEnum):
 
 
 class Priority(StrEnum):
-    HOCH = "HOCH"  # likely hiring effect within 0-90 days, relevant to the function focus
-    MITTEL = "MITTEL"  # 90-180 days, or relevant but outside the target region
-    TIEF = "TIEF"  # context / information, no direct hiring effect
+    HOCH = "HOCH"  # hiring effect within 0-90 days, relevant to the function focus
+    MITTEL = "MITTEL"  # 90-180 days, or relevant with a limit (see scoring_rules.json)
+    TIEF = "TIEF"  # information: no hiring effect, not about the focus, or abroad only
 
 
 class RunType(StrEnum):

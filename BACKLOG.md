@@ -167,7 +167,9 @@ Apply the sample's source hierarchy: company press releases / ad hoc notices > t
 
 #### T-12 · Priority scoring and time windows
 Score each signal HOCH / MITTEL / TIEF using: relevance to the function focus, location vs. target region + radius, expected hiring window, and recency. Store the reasons for the score.
-**Acceptance:** Scoring rules are in a config file (not buried in prompts); tests reproduce the sample's split (e.g. ASPIRE rollout = HOCH, US-only leadership change = TIEF).
+**Acceptance:**
+- [x] Scoring rules are in a config file, not buried in prompts (`src/bizintel/scoring_rules.json`; another file via `scoring_rules` in `bizintel_config.json` or `--rules`)
+- [x] Tests reproduce the sample's split: all 15 reference signals get the sample's priority (3 HOCH, 5 MITTEL, 7 TIEF), incl. ASPIRE rollout = HOCH and US-only leadership change = TIEF
 
 #### T-13 · Region and radius logic
 Geocode company sites and the target region; compute approximate distances. Produce the "Key insight for the target region" (e.g. "only one site within 10 km; relevant roles are in Basel/Rotkreuz; location-agnostic roles are a realistic path"). Optionally find **Plan B** companies in the same sector within the radius that post roles in the function focus.

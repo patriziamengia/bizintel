@@ -225,8 +225,12 @@ Rules:
 - `job_implication`: what the event means for hiring in the user's function focus
   (`intent.json`) and region (`plan.json`), with roles, place and timing. It also cites the
   evidence it rests on. If there is no hiring effect, say so; don't invent one.
-- `window_days`: when the hiring effect is likely, in days from today (e.g. 0–90, 90–180).
-- Don't set a priority; the toolbox scores it later.
+- `locations`: the places the event and the roles are in, as the sources name them (`Basel`,
+  `Rotkreuz`, `South San Francisco`, `USA`). Add `ortsunabhängig` / `remote` only if a source
+  says roles are location-independent. Leave the list empty if the sources name no place.
+- `window_days`: when the hiring effect is likely, in days from today (e.g. 0–90, 90–180). For
+  an event with no hiring effect use 180–365.
+- Don't set a priority; the toolbox scores it later from these fields and the rules file.
 
 Check it:
 ```bash
@@ -277,9 +281,21 @@ signals about the same event into one (`MERGED` lines; the best-sourced signal i
 single voices ("Einzelstimme"). Don't edit `signals.json` after this step. If a `MERGED` line
 joins two events that are really different, tell the user; don't work around it.
 
+## Step 9: score priorities
+
+```bash
+uv run bizintel score <run>
+```
+
+It sets HOCH / MITTEL / TIEF for every signal from the rules in `scoring_rules.json` (hiring
+window, function focus, location, recency, single voices) and prints one line per signal with
+its reasons. Don't change priorities yourself and don't edit `signals.json`. If a priority looks
+wrong, tell the user which signal and why; the fix belongs in the rules file or in the signal's
+fields (then check, verify, rank and score again).
+
 ## Next steps
 
-Steps 9 onwards (scoring, report, email) are not built yet; they are added
-ticket by ticket (T-12 onwards in `BACKLOG.md`). After step 8, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified and ranked signals are in place, give the run folder path, and say the remaining steps
+Steps 10 onwards (region insight, summary, report, email) are not built yet; they are added
+ticket by ticket (T-13 onwards in `BACKLOG.md`). After step 9, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified, ranked and scored signals are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

@@ -52,6 +52,8 @@ class Config(BaseModel):
     # Hard limits per run (owner decision 12.12.2026): worst case about $6.40 on Sonnet 5.5.
     max_searches_per_run: int = Field(default=40, ge=1, le=200)
     max_fetches_per_run: int = Field(default=20, ge=1, le=100)  # page reads (T-06, T-24)
+    # Priority rules (T-12): path to a JSON rules file; empty = the rules shipped with bizintel.
+    scoring_rules: str | None = None
     max_input_tokens_per_run: int = Field(default=2_000_000, ge=10_000)
     max_output_tokens_per_run: int = Field(default=200_000, ge=1_000)
 

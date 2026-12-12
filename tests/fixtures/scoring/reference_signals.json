@@ -1,0 +1,523 @@
+{
+  "_note": "The 15 signals of the reference briefing (docs/reference), Roche, focus IT and Finance, region Zürich, report date 06.12.2026. 'expected' is the priority in the sample.",
+  "signals": [
+    {
+      "id": "G1",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Übernahme von PathAI (digitale Pathologie, AI)",
+      "event_date": "2026-05-07",
+      "locations": [
+        "Rotkreuz",
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche hat am 07.05.2026 einen definitiven Fusionsvertrag zur Übernahme von PathAI unterzeichnet: USD 750 Mio. Vorauszahlung plus bis zu USD 300 Mio. Meilensteine.",
+          "evidence": [
+            "E2",
+            "E3"
+          ],
+          "single_voice": false
+        },
+        {
+          "text": "Abschluss im zweiten Halbjahr 2026, danach Integration in die Division Diagnostics.",
+          "evidence": [
+            "E2"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Integrationsphase ab Closing: Purchase Price Allocation, Integrationscontrolling, Konsolidierung, Systemintegration und Datenplattformen in Diagnostics (Rotkreuz, Basel).",
+        "evidence": [
+          "E2",
+          "E3"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 90
+      },
+      "expected": "HOCH"
+    },
+    {
+      "id": "G2",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Q3 2026: Wachstum hält, Ausblick bestätigt, Frankenstärke belastet",
+      "event_date": "2026-10-22",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Neun Monate 2026: Konzernverkäufe CHF 46,5 Mrd., +6% zu konstanten Wechselkursen, aber nur +1% in CHF.",
+          "evidence": [
+            "E1"
+          ],
+          "single_voice": false
+        },
+        {
+          "text": "Ausblick 2026 (mittleres einstelliges Wachstum) bestätigt.",
+          "evidence": [
+            "E1"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Stabile Finanzlage, keine Krisensignale. Die Lücke zwischen CER und CHF Wachstum hält Treasury, FX und Reporting Themen hoch auf der CFO Agenda.",
+        "evidence": [
+          "E1"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "MITTEL"
+    },
+    {
+      "id": "G3",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Übernahme SAGA Diagnostics (bis USD 595 Mio.)",
+      "event_date": "2026-04-16",
+      "locations": [
+        "USA",
+        "Basel (Konzern)"
+      ],
+      "facts": [
+        {
+          "text": "Kauf des schwedischen Krebsmonitoring Spezialisten, Integration in Foundation Medicine (USA).",
+          "evidence": [
+            "E4"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Integrationsarbeit vor allem in den USA. Für die Region Zürich nur indirekt relevant (Konzern M&A, Group Reporting).",
+        "evidence": [
+          "E4"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "MITTEL"
+    },
+    {
+      "id": "G4",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Effizienzprogramm: 184 Massnahmen, Einsparungen bis CHF 1,9 Mrd. pro Jahr",
+      "event_date": "2026-09-28",
+      "locations": [
+        "Schweiz"
+      ],
+      "facts": [
+        {
+          "text": "Am Pharma Day (28.09.2026) bezifferte Roche die wiederkehrenden Einsparungen 2026 auf rund CHF 1,2 Mrd., bis 2030 auf knapp CHF 1,9 Mrd. jährlich.",
+          "evidence": [
+            "E5",
+            "E6"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Kostendruck auf Support Funktionen. Neue Stellen eher in Automatisierung, Daten und AI als in klassischen Prozessrollen.",
+        "evidence": [
+          "E5",
+          "E6"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 180,
+        "max_days": 365
+      },
+      "expected": "TIEF"
+    },
+    {
+      "id": "G5",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Genentech: weitere Abbaurunde in South San Francisco",
+      "event_date": "2026-06-26",
+      "locations": [
+        "South San Francisco"
+      ],
+      "facts": [
+        {
+          "text": "WARN Meldung über 103 Stellen (wirksam 29.07.2026), darunter drei Vice Presidents in der Forschung.",
+          "evidence": [
+            "E7",
+            "E8"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Keine direkte Wirkung auf Zürich. Signal für anhaltende Portfoliofokussierung im Konzern.",
+        "evidence": [
+          "E7",
+          "E8"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      },
+      "expected": "TIEF"
+    },
+    {
+      "id": "G6",
+      "category": "leadership_hiring",
+      "company": "Roche",
+      "headline": "Roche Digital Technology (RDT): Aufbau von AI und Data Teams",
+      "event_date": "2026-10",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "CDTO Wafaa Mamilli hat die Informatik in Roche Digital Technology umbenannt und eigene AI und Data Einheiten geschaffen.",
+          "evidence": [
+            "E9",
+            "E10"
+          ],
+          "single_voice": false
+        },
+        {
+          "text": "Im Oktober 2026 erschienen zahlreiche AI Stellen, mehrere davon in Basel.",
+          "evidence": [
+            "E11"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Aktive Rekrutierung: Machine Learning Engineers, AI Enablement, Data Platforms, AI Product Rollen. Schwerpunkt Basel, teils Hybrid.",
+        "evidence": [
+          "E9",
+          "E11"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 60
+      },
+      "expected": "HOCH"
+    },
+    {
+      "id": "G7",
+      "category": "leadership_hiring",
+      "company": "Roche",
+      "headline": "Verwaltungsrat: Christophe Weber (ex CEO Takeda) nominiert",
+      "event_date": "2026-09-23",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Wahl an der Generalversammlung vom 09.03.2027 vorgeschlagen.",
+          "evidence": [
+            "E12"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Governance Signal ohne direkte Hiring Wirkung.",
+        "evidence": [
+          "E12"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "TIEF"
+    },
+    {
+      "id": "G8",
+      "category": "leadership_hiring",
+      "company": "Roche",
+      "headline": "Neuer CEO Roche Diagnostics North America",
+      "event_date": "2026-07-20",
+      "locations": [
+        "USA"
+      ],
+      "facts": [
+        {
+          "text": "Dan Malarek übernimmt per 01.08.2026, Foundation Medicine erhält eine Interims CEO.",
+          "evidence": [
+            "E13"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "US Fokus, für die Region Zürich nicht relevant.",
+        "evidence": [
+          "E13"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      },
+      "expected": "TIEF"
+    },
+    {
+      "id": "G9",
+      "category": "products_expansion",
+      "company": "Roche",
+      "headline": "ASPIRE: Hauptsitz live auf SAP S/4HANA",
+      "event_date": "2026-08-10",
+      "locations": [
+        "Basel",
+        "ortsunabhängig (EMEA)"
+      ],
+      "facts": [
+        {
+          "text": "F. Hoffmann-La Roche hat am 10.08.2026 die neuen Finanz und ERP Systeme auf SAP S/4HANA in Betrieb genommen.",
+          "evidence": [
+            "E14"
+          ],
+          "single_voice": false
+        },
+        {
+          "text": "Laufend werden Rollen ausgeschrieben, teils ausdrücklich ortsunabhängig in EMEA.",
+          "evidence": [
+            "E15",
+            "E16"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Bedarf an SAP FI/CO und S/4HANA Know how, Finance Process Leads, Commercial Finance Partnern für den Rollout in Affiliates sowie Change Management.",
+        "evidence": [
+          "E14",
+          "E16"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      },
+      "expected": "HOCH"
+    },
+    {
+      "id": "G10",
+      "category": "products_expansion",
+      "company": "Roche",
+      "headline": "CHF 790 Mio. für Synthetic Molecules Facility (Bau 51) in Basel",
+      "event_date": "2026-09-21",
+      "locations": [
+        "Basel",
+        "Kaiseraugst"
+      ],
+      "facts": [
+        {
+          "text": "Grundsteinlegung am 21.09.2026, laufende Bauinvestitionen in Basel und Kaiseraugst insgesamt rund CHF 1,4 Mrd.",
+          "evidence": [
+            "E17"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Capex und Projektcontrolling, Anlagenbuchhaltung sowie OT/IT Integration in der Produktion. Standort Basel.",
+        "evidence": [
+          "E17"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "MITTEL"
+    },
+    {
+      "id": "G11",
+      "category": "products_expansion",
+      "company": "Roche",
+      "headline": "FDA Zulassungen für Wilserdly (giredestrant)",
+      "event_date": "2026-11-23",
+      "locations": [
+        "USA",
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Zulassung im fortgeschrittenen Setting (16.11.2026) und im frühen ER positiven Brustkrebs (23.11.2026).",
+          "evidence": [
+            "E18"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Launch Phase: Commercial Finance, Forecasting und Business Partnering in Pharma, vor allem USA und global in Basel.",
+        "evidence": [
+          "E18"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 60,
+        "max_days": 120
+      },
+      "expected": "MITTEL"
+    },
+    {
+      "id": "G12",
+      "category": "products_expansion",
+      "company": "Roche",
+      "headline": "Genentech investiert USD 750 Mio. in Hillsboro (USA)",
+      "event_date": "2026-08-20",
+      "locations": [
+        "Hillsboro",
+        "USA"
+      ],
+      "facts": [
+        {
+          "text": "Neue Fill Finish Anlage für Geräte, Teil des US Investitionsprogramms.",
+          "evidence": [
+            "E30"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Stärkt die US Produktion, keine Wirkung auf Zürich.",
+        "evidence": [
+          "E30"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "TIEF"
+    },
+    {
+      "id": "G13",
+      "category": "regulatory_market",
+      "company": "Roche",
+      "headline": "US Preisabkommen und Onshoring Druck",
+      "event_date": "2025-12-19",
+      "locations": [
+        "USA",
+        "Schweiz"
+      ],
+      "facts": [
+        {
+          "text": "Genentech hat im Dezember 2025 ein Abkommen mit der US Regierung geschlossen (Zollbefreiung des Portfolios gegen Preiszugeständnisse und Investitionen).",
+          "evidence": [
+            "E20"
+          ],
+          "single_voice": false
+        },
+        {
+          "text": "VR Präsident Severin Schwan warnte 2026, die Neuordnung der Lieferketten gehe auch zulasten der Schweiz.",
+          "evidence": [
+            "E19"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Mittel bis langfristig Verlagerungsrisiko für Funktionen in der Schweiz. Gleichzeitig Bedarf an Transfer Pricing, Supply Chain Finance und Tax Spezialist:innen.",
+        "evidence": [
+          "E19",
+          "E20"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "MITTEL"
+    },
+    {
+      "id": "G14",
+      "category": "regulatory_market",
+      "company": "Roche",
+      "headline": "Perjeta Biosimilar Streit mit Biocon beigelegt",
+      "event_date": "2026-10-14",
+      "locations": [
+        "USA"
+      ],
+      "facts": [
+        {
+          "text": "Vergleich im BPCIA Verfahren am 14.10.2026.",
+          "evidence": [
+            "E21"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Rechtsrisiko reduziert, keine Hiring Wirkung.",
+        "evidence": [
+          "E21"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 180
+      },
+      "expected": "TIEF"
+    },
+    {
+      "id": "G15",
+      "category": "regulatory_market",
+      "company": "Roche",
+      "headline": "Lohnsumme Schweiz 2026 nur +0,8%",
+      "event_date": "2025-12-02",
+      "locations": [
+        "Schweiz"
+      ],
+      "facts": [
+        {
+          "text": "Für rund 15'000 Mitarbeitende in der Schweiz per 01.04.2026.",
+          "evidence": [
+            "E22"
+          ],
+          "single_voice": false
+        }
+      ],
+      "job_implication": {
+        "text": "Hinweis für Lohnverhandlungen: interne Erhöhungen sind moderat, der Einstieg ist der beste Verhandlungszeitpunkt.",
+        "evidence": [
+          "E22"
+        ],
+        "single_voice": false
+      },
+      "window_days": {
+        "min_days": 180,
+        "max_days": 365
+      },
+      "expected": "TIEF"
+    }
+  ]
+}

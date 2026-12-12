@@ -57,6 +57,7 @@ sections below are marked where this changed them. Code still using the API is r
 - Watchlist entries have `company`, `subsidiaries` and `aliases`; a company can be on it only once.
   `find_watch()` matches any of those names.
 - `version: 1` is stored so later format changes can be migrated.
+- `scoring_rules` (T-12): path to a priority rules file; empty means the built-in rules.
 
 ## Request parsing and the skill (T-04, T-04b)
 
@@ -205,6 +206,32 @@ sections below are marked where this changed them. Code still using the API is r
   `ranked` block (date, merged, single-voice claims) is added. Ranking twice changes nothing.
 - Signal order stays as written; priority order comes with scoring (T-12). Source numbers
   `[n]` are given by the renderer (T-17) in order of first citation.
+
+## Priority scoring (T-12)
+
+- `bizintel score <run>` (`src/bizintel/scoring.py`) runs after `rank`. The rules are data, in
+  `src/bizintel/scoring_rules.json` (shipped in the package), or in the file named by
+  `scoring_rules` in the config, or by `--rules`. They are validated on load; a bad file stops
+  the run with the field that is wrong.
+- **Window** sets the starting level, as on the sample's cover: ends within 90 days → HOCH,
+  starts before day 180 → MITTEL, else TIEF.
+- **Caps** only lower it:
+  - focus: no keyword for the run's function focus in headline, facts or implication → TIEF,
+    one keyword → at most MITTEL (keyword lists per focus; a focus without a list uses its
+    own words). Short all-caps terms (IT, AI, US) match as written; terms of 6+ letters also
+    inside German compounds ("Projektcontrolling");
+  - the job implication says there is no hiring effect → TIEF;
+  - every named place is abroad → TIEF. Remote / location-independent roles are never
+    abroad; unknown places never cap. A Swiss place outside the target region is not capped
+    by default (`home_country_cap: null`), as in the sample (Basel roles HOCH for Zürich);
+    T-13 adds distances;
+  - event older than 270 days → at most MITTEL; facts only from review sites → at most
+    MITTEL.
+- Each signal gets `priority` and `score` {priority, reasons, focus_hits}; every rule that
+  applied is in `reasons`. Signals are sorted HOCH first, then newest event. `signals.json`
+  gets a `scored` block (date, rules file, counts) and the updated `verified.hash`.
+- Test: the sample's 15 signals (`tests/fixtures/scoring/reference_signals.json`) score exactly
+  as in the reference PDF: 3 HOCH, 5 MITTEL, 7 TIEF.
 
 ## Open items
 

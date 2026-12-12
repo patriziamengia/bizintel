@@ -64,6 +64,7 @@ from bizintel.runs import (
     require_run,
     write_json,
 )
+from bizintel.scoring import load_rules, score_signals
 from bizintel.signals import SIGNALS_FILE, check_signals, drop_invalid
 from bizintel.verify import (
     VERDICTS_FILE,
@@ -161,6 +162,10 @@ def build_parser() -> argparse.ArgumentParser:
         "rank", help="Order sources best first, merge duplicate events, flag single voices."
     )
     rk.add_argument("run")
+
+    sc = sub.add_parser("score", help="Set HOCH / MITTEL / TIEF for every signal, with reasons.")
+    sc.add_argument("run")
+    sc.add_argument("--rules", help="Scoring rules file (default: config, else built-in).")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -795,6 +800,58 @@ def cmd_rank(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_score(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        plan = load_plan(run)
+        rules_path = args.rules or load_config().scoring_rules
+        rules = load_rules(rules_path)
+    except (RunError, CollectError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    except OSError as e:
+        print(f"ERROR cannot read the scoring rules: {e}")
+        return EXIT_ERROR
+    except (ValidationError, ValueError) as e:
+        print(f"ERROR the scoring rules are invalid: {e}")
+        return EXIT_ERROR
+    path = run / SIGNALS_FILE
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not data.get("ranked"):
+        print("ERROR signals are not ranked; run `bizintel rank` first")
+        return EXIT_ERROR
+    if data["verified"].get("hash") != signals_hash(data["signals"]):
+        print("ERROR signals.json changed after verification; run check, verify and --apply again")
+        return EXIT_ERROR
+    focus = plan.get("function_focus") or []
+    region = (plan.get("region") or {}).get("name") or ""
+    scored = score_signals(data["signals"], focus, region, now_date(), rules)
+    counts = {p: sum(s["priority"] == p for s in scored) for p in ("HOCH", "MITTEL", "TIEF")}
+    for s in scored:
+        print(f"{s['priority']:<6} {s['id']} {s['headline']}: {'; '.join(s['score']['reasons'])}")
+        log_event(run, "score", "signal", signal=s["id"], priority=s["priority"])
+    write_json(
+        path,
+        {
+            **{k: v for k, v in data.items() if k != "signals"},
+            "verified": {**data["verified"], "hash": signals_hash(scored)},
+            "scored": {
+                "date": now_date().isoformat(),
+                "rules": str(rules_path) if rules_path else "built-in",
+                **counts,
+            },
+            "signals": scored,
+        },
+    )
+    log_event(run, "score", "ok", **counts)
+    print(
+        f"OK scored: {len(scored)} signals: {counts['HOCH']} HOCH, {counts['MITTEL']} MITTEL, "
+        f"{counts['TIEF']} TIEF"
+    )
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -811,6 +868,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_evidence(args)
     if args.command == "verify":
         return cmd_verify(args)
+    if args.command == "score":
+        return cmd_score(args)
     if args.command == "rank":
         return cmd_rank(args)
     if args.command == "dates":
