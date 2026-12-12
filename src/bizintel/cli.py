@@ -29,6 +29,7 @@ from bizintel.collect import status as collect_status
 from bizintel.config import ConfigError, load_config
 from bizintel.dates import decide
 from bizintel.evidence import load_evidence, save_evidence
+from bizintel.geo import resolve_target
 from bizintel.job_ad import (
     JOB_AD_FILE,
     SOURCES_FILE,
@@ -43,6 +44,15 @@ from bizintel.job_ad import (
     target_region,
 )
 from bizintel.rank import rank_signals
+from bizintel.region import (
+    REGION_FILE,
+    SITES_FILE,
+    SitesIn,
+    check_sites,
+    key_insight,
+    signal_places,
+    unknown_ids,
+)
 from bizintel.request_parser import JobAdSource, finalize_intent
 from bizintel.research_plan import (
     EXTRA_FILE,
@@ -64,7 +74,7 @@ from bizintel.runs import (
     require_run,
     write_json,
 )
-from bizintel.scoring import load_rules, score_signals
+from bizintel.scoring import classify_place, find_terms, load_rules, score_signals
 from bizintel.signals import SIGNALS_FILE, check_signals, drop_invalid
 from bizintel.verify import (
     VERDICTS_FILE,
@@ -166,6 +176,11 @@ def build_parser() -> argparse.ArgumentParser:
     sc = sub.add_parser("score", help="Set HOCH / MITTEL / TIEF for every signal, with reasons.")
     sc.add_argument("run")
     sc.add_argument("--rules", help="Scoring rules file (default: config, else built-in).")
+
+    rg = sub.add_parser(
+        "region", help="Distances to the target region, Plan B employers, key insight."
+    )
+    rg.add_argument("run")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -824,8 +839,9 @@ def cmd_score(args: argparse.Namespace) -> int:
         print("ERROR signals.json changed after verification; run check, verify and --apply again")
         return EXIT_ERROR
     focus = plan.get("function_focus") or []
-    region = (plan.get("region") or {}).get("name") or ""
-    scored = score_signals(data["signals"], focus, region, now_date(), rules)
+    target = resolve_target(plan.get("region") or {"name": "", "radius_km": 10})
+    region = target.get("name") or ""
+    scored = score_signals(data["signals"], focus, region, now_date(), rules, target)
     counts = {p: sum(s["priority"] == p for s in scored) for p in ("HOCH", "MITTEL", "TIEF")}
     for s in scored:
         print(f"{s['priority']:<6} {s['id']} {s['headline']}: {'; '.join(s['score']['reasons'])}")
@@ -852,6 +868,107 @@ def cmd_score(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_region(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        plan = load_plan(run)
+        evidence = load_evidence(run)
+        cfg = load_config()
+        rules = load_rules(cfg.scoring_rules)
+    except (RunError, CollectError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    except (OSError, ValidationError, ValueError) as e:
+        print(f"ERROR the scoring rules cannot be used: {e}")
+        return EXIT_ERROR
+    path = run / SIGNALS_FILE
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not data.get("scored"):
+        print("ERROR signals are not scored; run `bizintel score` first")
+        return EXIT_ERROR
+    target = resolve_target(plan.get("region") or {"name": "", "radius_km": 10})
+    if target.get("lat") is None:
+        print(f"WARNING no coordinates for '{target.get('name')}'; distances can't be measured")
+
+    spath = run / SITES_FILE
+    sites_in = SitesIn()
+    if spath.exists():
+        try:
+            sites_in = SitesIn.model_validate_json(spath.read_text(encoding="utf-8"))
+        except ValidationError as e:
+            _print_validation("sites", e)
+            return EXIT_ERROR
+        problems = unknown_ids(sites_in, {e.id for e in evidence})
+        if problems:
+            for p in problems:
+                print(f"ERROR {p}")
+            return EXIT_ERROR
+    else:
+        print(f"NOTE no {SITES_FILE}: the key insight uses the signals only")
+
+    company = plan.get("company") or (plan.get("names") or ["?"])[0]
+    sites, plan_b, dropped = check_sites(
+        sites_in,
+        evidence,
+        target,
+        plan.get("names") or [company],
+        lambda name: cfg.find_watch(name) is not None,
+    )
+    places = signal_places(
+        data["signals"], target, lambda p: find_terms(p, rules.location.remote_markers)
+    )
+    insight = key_insight(company, target, sites, data["signals"], places)
+    for d in dropped:
+        log_event(run, "region", "dropped", what=d["what"], reason=d["reason"])
+        print(f"DROPPED {d['what']}: {d['reason']}")
+    unknown = sorted({s["place"] for s in sites if not s["known"]})
+    unknown += sorted(
+        {
+            p["place"]
+            for p in places
+            if not p["known"] and classify_place(p["place"], rules.location)[0] == "unknown"
+        }
+    )
+    for place in dict.fromkeys(unknown):
+        print(f"NOTE no distance for '{place}' (not in the place list)")
+    for s in sites:
+        where = f"approx. {s['approx_km']} km" if "approx_km" in s else "distance unknown"
+        inside = " (in the radius)" if s.get("within_radius") else ""
+        print(f"SITE {s['name']}, {s['place']}: {where}{inside}")
+    for b in plan_b:
+        print(f"PLANB {b['company']}, {b['place']}: approx. {b['approx_km']} km; {b['hint']['en']}")
+    write_json(
+        run / REGION_FILE,
+        {
+            "target": target,
+            "distances_approximate": True,
+            "sites": sites,
+            "plan_b": plan_b,
+            "signal_places": places,
+            "dropped": dropped,
+            "unknown_places": list(dict.fromkeys(unknown)),
+            "key_insight": insight,
+        },
+    )
+    log_event(
+        run,
+        "region",
+        "ok",
+        sites=len(sites),
+        plan_b=len(plan_b),
+        dropped=len(dropped),
+        insight=len(insight["en"]),
+    )
+    print(
+        f"OK region: {len(sites)} sites, {len(plan_b)} Plan B employers, "
+        f"{len(insight['en'])} key-insight sentences"
+    )
+    for claim in insight["en"]:
+        print(f"  {claim['text']} [{', '.join(claim['evidence'])}]")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -868,6 +985,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_evidence(args)
     if args.command == "verify":
         return cmd_verify(args)
+    if args.command == "region":
+        return cmd_region(args)
     if args.command == "score":
         return cmd_score(args)
     if args.command == "rank":

@@ -139,10 +139,10 @@ def test_matching():
     assert find_terms("Datenplattformen", ["Daten"]) == ["Daten"]
     assert find_terms("Zürich", ["Zurich"]) == ["Zurich"]
     rules = load_rules().location
-    assert classify_place("Basel", rules) == "home"
-    assert classify_place("ortsunabhängig (EMEA)", rules) == "remote"
-    assert classify_place("South San Francisco", rules) == "abroad"
-    assert classify_place("Grenzach", rules) == "unknown"
+    assert classify_place("Basel", rules)[0] == "home"
+    assert classify_place("ortsunabhängig (EMEA)", rules)[0] == "remote"
+    assert classify_place("South San Francisco", rules)[0] == "abroad"
+    assert classify_place("Grenzach", rules)[0] == "unknown"
 
 
 # --------------------------------------------------------------------------- command

@@ -1,0 +1,750 @@
+{
+ "_note": "Approximate town-centre coordinates for straight-line distances (T-13). Distances are shown as approximate. Add places here; a place that is not listed gets no distance.",
+ "places": [
+  {
+   "name": "Basel",
+   "country": "CH",
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "aliases": [
+    "Bâle",
+    "Basle"
+   ]
+  },
+  {
+   "name": "Kaiseraugst",
+   "country": "CH",
+   "lat": 47.539,
+   "lon": 7.725,
+   "aliases": []
+  },
+  {
+   "name": "Rheinfelden",
+   "country": "CH",
+   "lat": 47.5545,
+   "lon": 7.794,
+   "aliases": []
+  },
+  {
+   "name": "Muttenz",
+   "country": "CH",
+   "lat": 47.523,
+   "lon": 7.645,
+   "aliases": []
+  },
+  {
+   "name": "Pratteln",
+   "country": "CH",
+   "lat": 47.521,
+   "lon": 7.693,
+   "aliases": []
+  },
+  {
+   "name": "Allschwil",
+   "country": "CH",
+   "lat": 47.5507,
+   "lon": 7.536,
+   "aliases": []
+  },
+  {
+   "name": "Reinach BL",
+   "country": "CH",
+   "lat": 47.493,
+   "lon": 7.591,
+   "aliases": []
+  },
+  {
+   "name": "Münchenstein",
+   "country": "CH",
+   "lat": 47.518,
+   "lon": 7.617,
+   "aliases": []
+  },
+  {
+   "name": "Birsfelden",
+   "country": "CH",
+   "lat": 47.553,
+   "lon": 7.623,
+   "aliases": []
+  },
+  {
+   "name": "Arlesheim",
+   "country": "CH",
+   "lat": 47.494,
+   "lon": 7.62,
+   "aliases": []
+  },
+  {
+   "name": "Riehen",
+   "country": "CH",
+   "lat": 47.5788,
+   "lon": 7.6468,
+   "aliases": []
+  },
+  {
+   "name": "Liestal",
+   "country": "CH",
+   "lat": 47.484,
+   "lon": 7.735,
+   "aliases": []
+  },
+  {
+   "name": "Stein AG",
+   "country": "CH",
+   "lat": 47.544,
+   "lon": 7.952,
+   "aliases": [
+    "Stein (AG)"
+   ]
+  },
+  {
+   "name": "Aarau",
+   "country": "CH",
+   "lat": 47.3925,
+   "lon": 8.0444,
+   "aliases": []
+  },
+  {
+   "name": "Baden",
+   "country": "CH",
+   "lat": 47.4733,
+   "lon": 8.3059,
+   "aliases": []
+  },
+  {
+   "name": "Brugg",
+   "country": "CH",
+   "lat": 47.481,
+   "lon": 8.208,
+   "aliases": []
+  },
+  {
+   "name": "Olten",
+   "country": "CH",
+   "lat": 47.35,
+   "lon": 7.903,
+   "aliases": []
+  },
+  {
+   "name": "Solothurn",
+   "country": "CH",
+   "lat": 47.2088,
+   "lon": 7.5323,
+   "aliases": []
+  },
+  {
+   "name": "Bern",
+   "country": "CH",
+   "lat": 46.948,
+   "lon": 7.4474,
+   "aliases": [
+    "Berne"
+   ]
+  },
+  {
+   "name": "Biel/Bienne",
+   "country": "CH",
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "aliases": [
+    "Biel",
+    "Bienne"
+   ]
+  },
+  {
+   "name": "Thun",
+   "country": "CH",
+   "lat": 46.758,
+   "lon": 7.628,
+   "aliases": []
+  },
+  {
+   "name": "Burgdorf",
+   "country": "CH",
+   "lat": 47.059,
+   "lon": 7.628,
+   "aliases": []
+  },
+  {
+   "name": "Zürich",
+   "country": "CH",
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "aliases": [
+    "Zurich",
+    "Zuerich"
+   ]
+  },
+  {
+   "name": "Schlieren",
+   "country": "CH",
+   "lat": 47.396,
+   "lon": 8.447,
+   "aliases": []
+  },
+  {
+   "name": "Dietikon",
+   "country": "CH",
+   "lat": 47.4017,
+   "lon": 8.4,
+   "aliases": []
+  },
+  {
+   "name": "Opfikon",
+   "country": "CH",
+   "lat": 47.432,
+   "lon": 8.565,
+   "aliases": [
+    "Glattpark",
+    "Glattpark (Opfikon)"
+   ]
+  },
+  {
+   "name": "Kloten",
+   "country": "CH",
+   "lat": 47.4515,
+   "lon": 8.5849,
+   "aliases": []
+  },
+  {
+   "name": "Wallisellen",
+   "country": "CH",
+   "lat": 47.415,
+   "lon": 8.596,
+   "aliases": []
+  },
+  {
+   "name": "Dübendorf",
+   "country": "CH",
+   "lat": 47.397,
+   "lon": 8.618,
+   "aliases": []
+  },
+  {
+   "name": "Uster",
+   "country": "CH",
+   "lat": 47.347,
+   "lon": 8.72,
+   "aliases": []
+  },
+  {
+   "name": "Winterthur",
+   "country": "CH",
+   "lat": 47.4988,
+   "lon": 8.7237,
+   "aliases": []
+  },
+  {
+   "name": "Horgen",
+   "country": "CH",
+   "lat": 47.26,
+   "lon": 8.597,
+   "aliases": []
+  },
+  {
+   "name": "Wädenswil",
+   "country": "CH",
+   "lat": 47.229,
+   "lon": 8.672,
+   "aliases": []
+  },
+  {
+   "name": "Zug",
+   "country": "CH",
+   "lat": 47.1662,
+   "lon": 8.5155,
+   "aliases": []
+  },
+  {
+   "name": "Baar",
+   "country": "CH",
+   "lat": 47.196,
+   "lon": 8.529,
+   "aliases": []
+  },
+  {
+   "name": "Cham",
+   "country": "CH",
+   "lat": 47.182,
+   "lon": 8.463,
+   "aliases": []
+  },
+  {
+   "name": "Rotkreuz",
+   "country": "CH",
+   "lat": 47.142,
+   "lon": 8.431,
+   "aliases": [
+    "Risch-Rotkreuz",
+    "Risch"
+   ]
+  },
+  {
+   "name": "Luzern",
+   "country": "CH",
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "aliases": [
+    "Lucerne"
+   ]
+  },
+  {
+   "name": "Schwyz",
+   "country": "CH",
+   "lat": 47.0207,
+   "lon": 8.653,
+   "aliases": []
+  },
+  {
+   "name": "Altdorf",
+   "country": "CH",
+   "lat": 46.88,
+   "lon": 8.644,
+   "aliases": []
+  },
+  {
+   "name": "Stans",
+   "country": "CH",
+   "lat": 46.958,
+   "lon": 8.366,
+   "aliases": []
+  },
+  {
+   "name": "Sarnen",
+   "country": "CH",
+   "lat": 46.896,
+   "lon": 8.246,
+   "aliases": []
+  },
+  {
+   "name": "Glarus",
+   "country": "CH",
+   "lat": 47.04,
+   "lon": 9.068,
+   "aliases": []
+  },
+  {
+   "name": "Rapperswil-Jona",
+   "country": "CH",
+   "lat": 47.227,
+   "lon": 8.818,
+   "aliases": [
+    "Rapperswil"
+   ]
+  },
+  {
+   "name": "St. Gallen",
+   "country": "CH",
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "aliases": [
+    "St.Gallen",
+    "Sankt Gallen"
+   ]
+  },
+  {
+   "name": "Herisau",
+   "country": "CH",
+   "lat": 47.386,
+   "lon": 9.279,
+   "aliases": []
+  },
+  {
+   "name": "Appenzell",
+   "country": "CH",
+   "lat": 47.331,
+   "lon": 9.409,
+   "aliases": []
+  },
+  {
+   "name": "Frauenfeld",
+   "country": "CH",
+   "lat": 47.558,
+   "lon": 8.898,
+   "aliases": []
+  },
+  {
+   "name": "Kreuzlingen",
+   "country": "CH",
+   "lat": 47.65,
+   "lon": 9.175,
+   "aliases": []
+  },
+  {
+   "name": "Schaffhausen",
+   "country": "CH",
+   "lat": 47.696,
+   "lon": 8.634,
+   "aliases": []
+  },
+  {
+   "name": "Neuhausen am Rheinfall",
+   "country": "CH",
+   "lat": 47.683,
+   "lon": 8.617,
+   "aliases": [
+    "Neuhausen"
+   ]
+  },
+  {
+   "name": "Chur",
+   "country": "CH",
+   "lat": 46.8508,
+   "lon": 9.532,
+   "aliases": []
+  },
+  {
+   "name": "Lugano",
+   "country": "CH",
+   "lat": 46.0037,
+   "lon": 8.9511,
+   "aliases": []
+  },
+  {
+   "name": "Bellinzona",
+   "country": "CH",
+   "lat": 46.195,
+   "lon": 9.024,
+   "aliases": []
+  },
+  {
+   "name": "Mendrisio",
+   "country": "CH",
+   "lat": 45.87,
+   "lon": 8.981,
+   "aliases": []
+  },
+  {
+   "name": "Locarno",
+   "country": "CH",
+   "lat": 46.17,
+   "lon": 8.799,
+   "aliases": []
+  },
+  {
+   "name": "Lausanne",
+   "country": "CH",
+   "lat": 46.5197,
+   "lon": 6.6323,
+   "aliases": []
+  },
+  {
+   "name": "Genève",
+   "country": "CH",
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "aliases": [
+    "Geneva",
+    "Genf",
+    "Geneve"
+   ]
+  },
+  {
+   "name": "Meyrin",
+   "country": "CH",
+   "lat": 46.234,
+   "lon": 6.08,
+   "aliases": []
+  },
+  {
+   "name": "Plan-les-Ouates",
+   "country": "CH",
+   "lat": 46.167,
+   "lon": 6.117,
+   "aliases": []
+  },
+  {
+   "name": "Nyon",
+   "country": "CH",
+   "lat": 46.383,
+   "lon": 6.239,
+   "aliases": []
+  },
+  {
+   "name": "Vevey",
+   "country": "CH",
+   "lat": 46.46,
+   "lon": 6.843,
+   "aliases": []
+  },
+  {
+   "name": "Monthey",
+   "country": "CH",
+   "lat": 46.255,
+   "lon": 6.954,
+   "aliases": []
+  },
+  {
+   "name": "Sion",
+   "country": "CH",
+   "lat": 46.233,
+   "lon": 7.36,
+   "aliases": [
+    "Sitten"
+   ]
+  },
+  {
+   "name": "Visp",
+   "country": "CH",
+   "lat": 46.293,
+   "lon": 7.882,
+   "aliases": [
+    "Viège"
+   ]
+  },
+  {
+   "name": "Neuchâtel",
+   "country": "CH",
+   "lat": 46.99,
+   "lon": 6.929,
+   "aliases": [
+    "Neuenburg",
+    "Neuchatel"
+   ]
+  },
+  {
+   "name": "Boudry",
+   "country": "CH",
+   "lat": 46.953,
+   "lon": 6.838,
+   "aliases": []
+  },
+  {
+   "name": "La Chaux-de-Fonds",
+   "country": "CH",
+   "lat": 47.1,
+   "lon": 6.827,
+   "aliases": []
+  },
+  {
+   "name": "Fribourg",
+   "country": "CH",
+   "lat": 46.8065,
+   "lon": 7.162,
+   "aliases": [
+    "Freiburg i. Ü.",
+    "Freiburg im Üechtland"
+   ]
+  },
+  {
+   "name": "Bulle",
+   "country": "CH",
+   "lat": 46.619,
+   "lon": 7.057,
+   "aliases": []
+  },
+  {
+   "name": "Yverdon-les-Bains",
+   "country": "CH",
+   "lat": 46.7785,
+   "lon": 6.641,
+   "aliases": [
+    "Yverdon"
+   ]
+  },
+  {
+   "name": "Delémont",
+   "country": "CH",
+   "lat": 47.365,
+   "lon": 7.344,
+   "aliases": [
+    "Delsberg"
+   ]
+  },
+  {
+   "name": "Porrentruy",
+   "country": "CH",
+   "lat": 47.415,
+   "lon": 7.075,
+   "aliases": []
+  },
+  {
+   "name": "Grenzach-Wyhlen",
+   "country": "DE",
+   "lat": 47.545,
+   "lon": 7.675,
+   "aliases": [
+    "Grenzach",
+    "Wyhlen"
+   ]
+  },
+  {
+   "name": "Weil am Rhein",
+   "country": "DE",
+   "lat": 47.593,
+   "lon": 7.62,
+   "aliases": []
+  },
+  {
+   "name": "Lörrach",
+   "country": "DE",
+   "lat": 47.615,
+   "lon": 7.664,
+   "aliases": []
+  },
+  {
+   "name": "Saint-Louis",
+   "country": "FR",
+   "lat": 47.59,
+   "lon": 7.56,
+   "aliases": [
+    "St-Louis",
+    "St. Louis (Haut-Rhin)"
+   ]
+  },
+  {
+   "name": "Huningue",
+   "country": "FR",
+   "lat": 47.592,
+   "lon": 7.583,
+   "aliases": [
+    "Hüningen"
+   ]
+  },
+  {
+   "name": "Mulhouse",
+   "country": "FR",
+   "lat": 47.75,
+   "lon": 7.335,
+   "aliases": [
+    "Mülhausen"
+   ]
+  },
+  {
+   "name": "Freiburg im Breisgau",
+   "country": "DE",
+   "lat": 47.999,
+   "lon": 7.842,
+   "aliases": [
+    "Freiburg i. Br."
+   ]
+  },
+  {
+   "name": "Konstanz",
+   "country": "DE",
+   "lat": 47.66,
+   "lon": 9.175,
+   "aliases": [
+    "Constance"
+   ]
+  },
+  {
+   "name": "Waldshut-Tiengen",
+   "country": "DE",
+   "lat": 47.623,
+   "lon": 8.214,
+   "aliases": [
+    "Waldshut"
+   ]
+  },
+  {
+   "name": "Annemasse",
+   "country": "FR",
+   "lat": 46.193,
+   "lon": 6.234,
+   "aliases": []
+  },
+  {
+   "name": "Penzberg",
+   "country": "DE",
+   "lat": 47.753,
+   "lon": 11.377,
+   "aliases": []
+  },
+  {
+   "name": "Mannheim",
+   "country": "DE",
+   "lat": 49.4875,
+   "lon": 8.466,
+   "aliases": []
+  },
+  {
+   "name": "London",
+   "country": "GB",
+   "lat": 51.5072,
+   "lon": -0.1276,
+   "aliases": []
+  },
+  {
+   "name": "South San Francisco",
+   "country": "US",
+   "lat": 37.6547,
+   "lon": -122.4077,
+   "aliases": []
+  },
+  {
+   "name": "San Francisco",
+   "country": "US",
+   "lat": 37.7749,
+   "lon": -122.4194,
+   "aliases": []
+  },
+  {
+   "name": "Hillsboro",
+   "country": "US",
+   "lat": 45.5229,
+   "lon": -122.9898,
+   "aliases": [
+    "Hillsboro (Oregon)"
+   ]
+  },
+  {
+   "name": "Indianapolis",
+   "country": "US",
+   "lat": 39.7684,
+   "lon": -86.1581,
+   "aliases": []
+  },
+  {
+   "name": "Pleasanton",
+   "country": "US",
+   "lat": 37.6624,
+   "lon": -121.8747,
+   "aliases": []
+  },
+  {
+   "name": "Tucson",
+   "country": "US",
+   "lat": 32.2226,
+   "lon": -110.9747,
+   "aliases": []
+  },
+  {
+   "name": "Boston",
+   "country": "US",
+   "lat": 42.3601,
+   "lon": -71.0589,
+   "aliases": []
+  },
+  {
+   "name": "Cambridge (MA)",
+   "country": "US",
+   "lat": 42.3736,
+   "lon": -71.1097,
+   "aliases": [
+    "Cambridge MA"
+   ]
+  },
+  {
+   "name": "New York",
+   "country": "US",
+   "lat": 40.7128,
+   "lon": -74.006,
+   "aliases": []
+  },
+  {
+   "name": "Shanghai",
+   "country": "CN",
+   "lat": 31.2304,
+   "lon": 121.4737,
+   "aliases": []
+  },
+  {
+   "name": "Tokyo",
+   "country": "JP",
+   "lat": 35.6762,
+   "lon": 139.6503,
+   "aliases": []
+  }
+ ]
+}

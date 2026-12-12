@@ -173,7 +173,9 @@ Score each signal HOCH / MITTEL / TIEF using: relevance to the function focus, l
 
 #### T-13 · Region and radius logic
 Geocode company sites and the target region; compute approximate distances. Produce the "Key insight for the target region" (e.g. "only one site within 10 km; relevant roles are in Basel/Rotkreuz; location-agnostic roles are a realistic path"). Optionally find **Plan B** companies in the same sector within the radius that post roles in the function focus.
-**Acceptance:** Distances are marked as approximate in the report; Plan B companies are flagged as not on the watchlist, with a hint on how to add them.
+**Acceptance:**
+- [x] Distances are marked as approximate: every distance is written "approx. … km" / "ca. … km", and `region.json` carries `distances_approximate: true`. The renderer (T-17) prints them as they are, and the Methodik (T-18) adds the note "Distanzangaben zu Standorten sind Näherungswerte".
+- [x] Plan B companies are flagged as not on the watchlist (`on_watchlist: false`), with a hint on how to add them ("Add it with: /bizintel add Takeda" / "Mit '/bizintel add Takeda' aufnehmen"); companies on the watchlist or outside the radius are not Plan B
 
 #### T-14 · Executive summary, industry mood and trends
 Counters and Top 5 leads are computed by the toolbox. Key insight, Industry Mood and Branchentrends are written by the skill as claims in `narrative.json`, **only from verified claims and their sources**, each paragraph ending with its `Quelle:` line; `bizintel check narrative` validates it.
@@ -197,6 +199,7 @@ Jinja2 templates + WeasyPrint. Cover page, running header with page numbers, pri
 
 #### T-18 · Methodik section and run metadata
 Auto-fill: scan date, number of searches and fetches, source hierarchy, unreachable sources, run type (first run / follow-up), approximate distances note, "researched with Claude Code".
+*(added 12.12., from T-13)* When `region.json` has distances, add "Distanzangaben zu Standorten sind Näherungswerte" / "Distances to sites are approximate".
 **Acceptance:** Values come from the run log kept by the toolbox, not from Claude's text.
 
 ### Milestone F — Skill and follow-up runs

@@ -1,0 +1,81 @@
+{
+  "sites": [
+    {
+      "company": "Roche",
+      "name": "Roche Innovation Center Zurich (Roche Glycart AG)",
+      "place": "Schlieren",
+      "employees": 185,
+      "functions": [
+        "Forschung",
+        "Finance"
+      ],
+      "evidence": [
+        "E23"
+      ]
+    },
+    {
+      "company": "Roche",
+      "name": "Roche Rotkreuz",
+      "place": "Rotkreuz",
+      "functions": [
+        "IT",
+        "Finance"
+      ],
+      "evidence": [
+        "E24"
+      ]
+    },
+    {
+      "company": "Roche",
+      "name": "Roche Penzberg",
+      "place": "Penzberg",
+      "evidence": [
+        "E24"
+      ]
+    }
+  ],
+  "plan_b": [
+    {
+      "company": "Takeda",
+      "place": "Glattpark",
+      "roles": [
+        "Finance",
+        "FP&A",
+        "Category Management"
+      ],
+      "evidence": [
+        "E25"
+      ]
+    },
+    {
+      "company": "Novo Nordisk",
+      "place": "Zürich",
+      "roles": [
+        "Business Finance Manager"
+      ],
+      "evidence": [
+        "E26"
+      ]
+    },
+    {
+      "company": "Lonza",
+      "place": "Visp",
+      "roles": [
+        "Finance"
+      ],
+      "evidence": [
+        "E27"
+      ]
+    },
+    {
+      "company": "Novartis",
+      "place": "Basel",
+      "roles": [
+        "Finance"
+      ],
+      "evidence": [
+        "E28"
+      ]
+    }
+  ]
+}

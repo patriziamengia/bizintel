@@ -293,9 +293,41 @@ its reasons. Don't change priorities yourself and don't edit `signals.json`. If 
 wrong, tell the user which signal and why; the fix belongs in the rules file or in the signal's
 fields (then check, verify, rank and score again).
 
+## Step 10: sites, Plan B and the region
+
+From the evidence you collected (region and careers tasks), write `<run>/sites.json`:
+
+```json
+{"sites": [{"company": "Roche", "name": "Roche Innovation Center Zurich (Roche Glycart AG)",
+            "place": "Schlieren", "employees": 185, "functions": ["Forschung"],
+            "evidence": ["E23"]}],
+ "plan_b": [{"company": "Takeda", "place": "Glattpark", "roles": ["Finance", "FP&A"],
+             "evidence": ["E25"]}]}
+```
+
+- `sites`: the company's own sites (in Switzerland and nearby) that a source names. `place`
+  must be a town the source names; `employees` and each entry in `functions` only if the
+  source says so, in its words. Leave out what the sources don't say.
+- `plan_b`: other employers **in the same sector within the radius** that a source shows hiring
+  in the function focus. `roles` are role words from the source (e.g. `Finance`, `FP&A`). Not
+  the run's company and not companies on the watchlist.
+- If the evidence has nothing on sites or Plan B, write empty lists; don't guess. If the plan's
+  region tasks were cut, you may run up to 2 more searches with `evidence search` (they count
+  against the limit).
+
+```bash
+uv run bizintel region <run>
+```
+
+It checks every entry against its sources (`DROPPED` lines for what the sources don't show),
+measures approximate distances to the target region, keeps Plan B employers only inside the
+radius and not on the watchlist, and prints the key insight for the target region (EN; DE is
+in `region.json`). Tell the user the key insight and the Plan B employers in a few lines. Don't
+edit `region.json`.
+
 ## Next steps
 
-Steps 10 onwards (region insight, summary, report, email) are not built yet; they are added
-ticket by ticket (T-13 onwards in `BACKLOG.md`). After step 9, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified, ranked and scored signals are in place, give the run folder path, and say the remaining steps
+Steps 11 onwards (summary, report, email) are not built yet; they are added
+ticket by ticket (T-14 onwards in `BACKLOG.md`). After step 10, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified, ranked and scored signals and the region check are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

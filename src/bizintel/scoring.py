@@ -31,6 +31,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from bizintel.geo import locate
 from bizintel.models import PartialDate, Priority
 from bizintel.verify import fold
 
@@ -137,9 +138,26 @@ def _focus_terms(focus: list[str], rules: FocusRules) -> tuple[list[str], list[s
     return list(dict.fromkeys(terms)), notes
 
 
-def classify_place(place: str, rules: LocationRules) -> str:
+def classify_place(
+    place: str, rules: LocationRules, target: dict[str, Any] | None = None
+) -> tuple[str, str]:
+    """(kind, label): kind is remote, region (within the radius), home, abroad or unknown.
+    Listed places (`places.json`) are measured; others fall back to the marker lists."""
     if find_terms(place, rules.remote_markers):
-        return "remote"
+        return "remote", place
+    if target is not None:
+        info = locate(place, target)
+        if info["known"]:
+            label = place
+            if "approx_km" in info:
+                label = f"{place} (approx. {info['approx_km']} km)"
+                if info["within_radius"]:
+                    return "region", label
+            return ("home" if info["country"] == "CH" else "abroad"), label
+    return _marker_kind(place, rules), place
+
+
+def _marker_kind(place: str, rules: LocationRules) -> str:
     if find_terms(place, rules.home_markers):
         return "home"
     if find_terms(place, rules.abroad_markers):
@@ -166,8 +184,14 @@ def _span_end(d: PartialDate) -> date:
 
 
 def score_signal(
-    sig: dict[str, Any], focus: list[str], region: str, today: date, rules: ScoringRules
+    sig: dict[str, Any],
+    focus: list[str],
+    region: str,
+    today: date,
+    rules: ScoringRules,
+    target: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    """`target` (resolved, with lat/lon/radius_km) lets listed places be measured."""
     reasons: list[str] = []
     w = sig["window_days"]
     lo, hi = w["min_days"], w["max_days"]
@@ -208,22 +232,27 @@ def score_signal(
     if no_effect:
         lower(rules.no_effect.cap, f"job implication says '{no_effect[0]}'")
 
-    places = {p: classify_place(p, rules.location) for p in sig.get("locations", [])}
-    kinds = set(places.values())
-    in_region = [p for p in places if region and fold(region) in fold(p)]
+    places = {p: classify_place(p, rules.location, target) for p in sig.get("locations", [])}
+    kinds = {k for k, _ in places.values()}
+    in_region = [
+        lbl
+        for p, (k, lbl) in places.items()
+        if k == "region" or (region and fold(region) in fold(p))
+    ]
     if in_region:
         reasons.append(f"in the target region: {', '.join(in_region)}")
     elif "remote" in kinds:
         reasons.append("location-independent role possible")
     elif places and kinds == {"abroad"}:
-        lower(rules.location.abroad_only_cap, f"abroad only: {', '.join(places)}")
+        abroad = [lbl for _, lbl in places.values()]
+        lower(rules.location.abroad_only_cap, f"abroad only: {', '.join(abroad)}")
     elif "home" in kinds:
-        home = [p for p, k in places.items() if k == "home"]
+        home = [lbl for k, lbl in places.values() if k == "home"]
         lower(rules.location.home_country_cap, f"Swiss location, not {region}: {', '.join(home)}")
     elif not places:
         reasons.append("no location named")
     else:
-        unknown = [p for p, k in places.items() if k == "unknown"]
+        unknown = [lbl for k, lbl in places.values() if k == "unknown"]
         reasons.append(f"location not classified: {', '.join(unknown)}")
 
     event = PartialDate.model_validate(sig["event_date"])
@@ -244,11 +273,12 @@ def score_signals(
     region: str,
     today: date,
     rules: ScoringRules,
+    target: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Scored signals, HOCH first; within a level the newest event first, then by id."""
     scored = []
     for sig in signals:
-        score = score_signal(sig, focus, region, today, rules)
+        score = score_signal(sig, focus, region, today, rules, target)
         scored.append({**sig, "priority": score["priority"], "score": score})
 
     def key(s: dict[str, Any]) -> tuple[int, int, int]:

@@ -233,6 +233,34 @@ sections below are marked where this changed them. Code still using the API is r
 - Test: the sample's 15 signals (`tests/fixtures/scoring/reference_signals.json`) score exactly
   as in the reference PDF: 3 HOCH, 5 MITTEL, 7 TIEF.
 
+## Region and radius (T-13)
+
+- **Places, no geocoding service** (`src/bizintel/geo.py`, `places.json`): about 100 places
+  with town-centre coordinates: Swiss towns (cantonal capitals and industry sites),
+  cross-border towns around Basel, Geneva and Konstanz, and foreign sites common in Swiss pharma
+  news. Lookup ignores case and accents, tries the whole name, then without brackets, then each
+  part ("Basel (Konzern)" → Basel, "Glattpark" → Opfikon). Ambiguous names (bare "Freiburg")
+  are not listed. A place not listed gets no distance and a `NOTE`; it is never guessed.
+- **Distances** are straight lines (haversine), rounded to whole km below 50 km and to 5 km
+  above, and always written as approximate ("approx. 27 km" / "ca. 27 km");
+  `region.json` has `distances_approximate: true`.
+- The target region's coordinates come from the config or request, else from the place list.
+- **Scoring** (T-12) now measures listed places: within the radius → in the target region
+  (also across the border: Grenzach for Basel); listed outside Switzerland → abroad; Swiss →
+  home. Unlisted places fall back to the marker lists. The sample's split still holds.
+- **`sites.json`** (written by the skill): the company's sites and Plan B employers, each with
+  evidence. `bizintel region <run>` (`src/bizintel/region.py`) checks them against the cited
+  title and excerpt: the place must be named, the employee count must be there as a figure,
+  each function or role word must be there; whatever is not is dropped and logged as
+  `region dropped`. Sites must belong to the run's company.
+- **Plan B**: kept only if inside the radius, not the run's company and not on the watchlist;
+  each gets `on_watchlist: false` and a hint (EN/DE) "add it with `/bizintel add <Company>`".
+- **Key insight** (`region.json` → `key_insight.en/.de`): up to three sentences, each with its
+  sources: sites within the radius (or the nearest one), Swiss places outside the radius where
+  the HOCH and MITTEL signals' roles are (via their job implications' sources), and
+  location-independent roles (signals with a remote location, via their facts' sources).
+  T-14 uses these sentences in the executive summary.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).
