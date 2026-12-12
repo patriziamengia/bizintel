@@ -145,7 +145,10 @@ Determine `published_date` for each source in this order: structured metadata (`
 
 #### T-09 · Signal extraction (structured)
 *(changed 12.12.)* The skill turns evidence into signals and writes `signals.json`. The skill's instructions require: every fact sentence cites evidence ids; figures and dates are copied exactly; job implications are tied to the user's function focus and region; signals older than the window are dropped. `bizintel check signals` validates the file against the Pydantic schema and the evidence store.
-**Acceptance:** `check signals` rejects any claim without evidence ids, with unknown ids, or about an event older than the window, and lists each problem; the skill fixes and re-submits once, then the toolbox drops what is still invalid and logs it. Tests with fixture files.
+**Acceptance:**
+- [x] `check signals` rejects any claim without evidence ids, with unknown ids, or about an event older than the window, and lists each problem (also future events, schema errors and duplicate ids)
+- [x] The skill fixes and re-submits once, then the toolbox drops what is still invalid and logs it (each drop with its reason in the run log)
+- [x] Tests with fixture files (`tests/fixtures/signals/`)
 
 #### T-10 · Citation verifier (quality gate)
 For every claim, check that the cited source text actually supports it: numbers, dates, names and amounts must appear in (or be directly derivable from) the cited excerpt. `bizintel verify <run>` runs the deterministic checks (numbers/dates/names) and lists the claims that still need a reading check; the skill reads those against their excerpts and writes `verdicts.json` (supported / not supported + reason); `bizintel verify --apply` removes what fails. *(changed 12.12.)*

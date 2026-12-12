@@ -147,6 +147,20 @@ sections below are marked where this changed them. Code still using the API is r
 - A source without a publication date is shown with its retrieval date: `abgerufen 12.12.2026`
   (German) or `retrieved 12.12.2026` (English) (`evidence.to_source()` → `Source.date_label()`).
 
+## Signals (T-09)
+
+- The skill writes `signals.json` (one signal per event; schema in `src/bizintel/signals.py`
+  and SKILL.md step 6): id `G…`, category, company, headline, `event_date`, locations, 1–3 facts
+  and a job implication (each with evidence ids), and the hiring window in days. No priority:
+  scoring sets it (T-12).
+- `bizintel check signals <run>` lists every problem: a claim without evidence ids or with ids
+  not in `evidence.jsonl`, an event older than the plan's window or in the future, schema errors
+  (unknown category, more than 3 facts, …) and duplicate ids.
+- First failure: exit 1 and the skill fixes the file. From the second failure on, the toolbox
+  drops what is still invalid (a bad fact; the whole signal if the event is out of the window,
+  the job implication is unsourced or no fact is left) and logs each drop with its reason
+  (`check-signals dropped`), then writes the cleaned `signals.json`.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

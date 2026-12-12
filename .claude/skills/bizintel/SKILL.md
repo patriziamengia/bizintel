@@ -193,9 +193,54 @@ in one line how many sources have a date and how many will show only the retriev
 `NOTE` lines (your date and the page's differ); don't change the dates yourself. If the toolbox
 can't reach the web (it says how many pages it could not read), the run still goes on.
 
+## Step 6: signals
+
+Read `<run>/evidence.jsonl` and `<run>/intent.json`, then write `<run>/signals.json`: one signal
+per **event** (an acquisition, a new site, a leadership change, a job cut, an approval, a new
+rule), not one per article. Several articles about the same event go into one signal.
+
+```json
+{"signals": [
+  {"id": "G1", "category": "funding_ma_finance", "company": "Roche",
+   "headline": "Roche acquires Progentos for MS research",
+   "event_date": "2026-12-09", "locations": ["Basel"],
+   "facts": [
+     {"text": "Roche is acquiring the US biotech company Progentos Therapeutics (09.12.2026).",
+      "evidence": ["E1"]},
+     {"text": "The deal's total estimated value is upwards of USD 1.45 billion.",
+      "evidence": ["E2"]}],
+   "job_implication": {"text": "…", "evidence": ["E1", "E2"]},
+   "window_days": {"min_days": 30, "max_days": 180}}]}
+```
+
+Rules:
+- `id`: `G1`, `G2`, … `category`: `funding_ma_finance`, `leadership_hiring`,
+  `products_expansion` or `regulatory_market`.
+- `facts`: 1 to 3 sentences. **Every fact cites the evidence ids it comes from**, and says only
+  what those excerpts say. Copy figures, currencies, dates and names **exactly** as in the
+  excerpt; no rounding, no converting, no adding. Put the date in the sentence.
+- `event_date`: when the event happened or was announced, as precise as the sources say. Leave
+  out events older than the window in `plan.json` (`window.since`); evidence with a `NOTE` about
+  its date is background only.
+- `job_implication`: what the event means for hiring in the user's function focus
+  (`intent.json`) and region (`plan.json`), with roles, place and timing. It also cites the
+  evidence it rests on. If there is no hiring effect, say so; don't invent one.
+- `window_days`: when the hiring effect is likely, in days from today (e.g. 0–90, 90–180).
+- Don't set a priority; the toolbox scores it later.
+
+Check it:
+```bash
+uv run bizintel check signals <run>
+```
+- Exit 0, `OK signals: …`: tell the user in one line how many signals per category.
+- Exit 1, `ERROR …` lines: fix **each** listed problem in `signals.json` (add the missing
+  evidence id, remove an unsupported fact, drop an old event) and check once more. On that
+  second check the toolbox drops whatever is still invalid and prints `DROPPED …` lines; pass
+  them on to the user in one line. Don't check a third time.
+
 ## Next steps
 
-Steps 6 onwards (signals, verification, report, email) are not built yet; they are added
-ticket by ticket (T-09 onwards in `BACKLOG.md`). After step 5, tell the user the request, the
-job ad, the research plan and the dated evidence are in place, give the run folder path, and say the remaining steps
+Steps 7 onwards (verification, scoring, report, email) are not built yet; they are added
+ticket by ticket (T-10 onwards in `BACKLOG.md`). After step 6, tell the user the request, the
+job ad, the research plan, the dated evidence and the signals are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

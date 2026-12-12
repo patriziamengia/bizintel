@@ -1,0 +1,143 @@
+{
+  "signals": [
+    {
+      "id": "G1",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Roche acquires Progentos for MS research",
+      "event_date": "2026-12-09",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche is acquiring the US biotech company Progentos Therapeutics (09.12.2026).",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "Roche will close the Kaiseraugst site in 2027 according to insiders.",
+          "evidence": []
+        },
+        {
+          "text": "The deal's total estimated value is upwards of USD 1.45 billion.",
+          "evidence": [
+            "E2",
+            "E99"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Integration work in Basel.",
+        "evidence": [
+          "E1"
+        ]
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 180
+      }
+    },
+    {
+      "id": "G2",
+      "category": "products_expansion",
+      "company": "Roche",
+      "headline": "Roche site programme in Basel",
+      "event_date": "2025-03",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche announced a site programme in Basel in early 2025.",
+          "evidence": [
+            "E5"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Site programmes create operations roles.",
+        "evidence": [
+          "E5"
+        ]
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      }
+    },
+    {
+      "id": "G3",
+      "category": "regulatory_market",
+      "company": "Roche",
+      "headline": "Implication without a source",
+      "event_date": "2026-05-07",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche agreed to acquire PathAI to transform AI-driven diagnostics (07.05.2026).",
+          "evidence": [
+            "E4"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Diagnostics integration needs planning roles.",
+        "evidence": []
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      }
+    },
+    {
+      "id": "G4",
+      "category": "gossip",
+      "company": "Roche",
+      "headline": "Bad category",
+      "event_date": "2026-12-01",
+      "facts": [],
+      "job_implication": {
+        "text": "Nothing to see here.",
+        "evidence": [
+          "E1"
+        ]
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 30
+      }
+    },
+    {
+      "id": "G1",
+      "category": "leadership_hiring",
+      "company": "Roche",
+      "headline": "Duplicate id",
+      "event_date": "2026-11-05",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Richard John Wright joined the board of Hoffmann-La Roche Ltd, Basel.",
+          "evidence": [
+            "E3"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "No direct hiring effect.",
+        "evidence": [
+          "E3"
+        ]
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      }
+    }
+  ]
+}

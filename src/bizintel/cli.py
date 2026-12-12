@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 from pydantic import TypeAdapter, ValidationError
@@ -19,6 +20,7 @@ from bizintel.collect import (
     CollectError,
     LimitReached,
     add_items,
+    load_plan,
     record_fetch,
     record_search,
     record_unreachable,
@@ -57,9 +59,11 @@ from bizintel.runs import (
     log_event,
     name_after_company,
     new_run,
+    read_log,
     require_run,
     write_json,
 )
+from bizintel.signals import SIGNALS_FILE, check_signals, drop_invalid
 
 EXIT_OK, EXIT_ERROR, EXIT_QUESTION, EXIT_LIMIT = 0, 1, 3, 4
 
@@ -86,7 +90,9 @@ def build_parser() -> argparse.ArgumentParser:
     nr.add_argument("--runs-dir", help="Where run folders go (default: ./runs).")
 
     ck = sub.add_parser("check", help="Validate a hand-over file in a run folder.")
-    ck.add_argument("step", choices=["intent", "job-ad"], help="Which hand-over file to check.")
+    ck.add_argument(
+        "step", choices=["intent", "job-ad", "signals"], help="Which hand-over file to check."
+    )
     ck.add_argument("run", help="Run folder path, as printed by new-run.")
     ck.add_argument("--answer", help="The user's answer to a clarification question (logged).")
 
@@ -565,6 +571,63 @@ def cmd_dates(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_check_signals(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        plan = load_plan(run)
+        evidence = load_evidence(run)
+    except (RunError, CollectError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    path = run / SIGNALS_FILE
+    if not path.exists():
+        print(f"ERROR {path} is missing; write it first (schema in SKILL.md)")
+        return EXIT_ERROR
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        print(f"ERROR signals.json is not valid JSON: {e.msg} (line {e.lineno})")
+        log_event(run, "check-signals", "invalid", problems=1)
+        return EXIT_ERROR
+
+    since = date.fromisoformat(plan["window"]["since"])
+    signals, problems, broken = check_signals(data, {e.id for e in evidence}, since, now_date())
+    earlier = [
+        e for e in read_log(run) if e["step"] == "check-signals" and e["status"] == "invalid"
+    ]
+
+    if problems and not earlier:
+        for p in problems:
+            print(f"ERROR {p.line()}")
+        log_event(run, "check-signals", "invalid", problems=len(problems))
+        print("Fix these in signals.json and check again; what is still invalid then is dropped.")
+        return EXIT_ERROR
+
+    dropped: list[dict[str, str]] = []
+    if problems:
+        if not isinstance(data, dict) or not isinstance(data.get("signals"), list):
+            for p in problems:
+                print(f"ERROR {p.line()}")
+            return EXIT_ERROR
+        signals, dropped = drop_invalid(signals, problems, broken)
+        for d in dropped:
+            log_event(run, "check-signals", "dropped", what=d["what"], reason=d["reason"])
+            print(f"DROPPED {d['what']}: {d['reason']}")
+
+    write_json(path, {"signals": [s.model_dump(mode="json") for s in signals]})
+    counts: dict[str, int] = {}
+    for s in signals:
+        counts[s.category.value] = counts.get(s.category.value, 0) + 1
+    log_event(run, "check-signals", "ok", signals=len(signals), dropped=len(dropped))
+    print(
+        f"OK signals: {len(signals)} ({', '.join(f'{k} {v}' for k, v in counts.items()) or 'none'})"
+    )
+    if not signals:
+        print("WARNING no signal left; the report will only have the job ad and context")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -574,6 +637,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "new-run":
         return cmd_new_run(args)
     if args.command == "check":
+        if args.step == "signals":
+            return cmd_check_signals(args)
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
     if args.command == "evidence":
         return cmd_evidence(args)

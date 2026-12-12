@@ -1,0 +1,67 @@
+{
+  "signals": [
+    {
+      "id": "G1",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Roche acquires Progentos for MS research",
+      "event_date": "2026-12-09",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche is acquiring the US biotech company Progentos Therapeutics (09.12.2026).",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The deal's total estimated value is upwards of USD 1.45 billion.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Integration of an acquired US biotech typically needs portfolio and supply planning support in Basel.",
+        "evidence": [
+          "E1",
+          "E2"
+        ]
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 180
+      }
+    },
+    {
+      "id": "G2",
+      "category": "leadership_hiring",
+      "company": "Roche",
+      "headline": "New board member at Hoffmann-La Roche Ltd",
+      "event_date": "2026-11-05",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Richard John Wright joined the board of Hoffmann-La Roche Ltd, Basel (SHAB, 05.11.2026).",
+          "evidence": [
+            "E3"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Board changes alone have no direct hiring effect for S&OP roles.",
+        "evidence": [
+          "E3"
+        ]
+      },
+      "window_days": {
+        "min_days": 90,
+        "max_days": 365
+      }
+    }
+  ]
+}
