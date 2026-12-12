@@ -1,7 +1,8 @@
 """`bizintel` toolbox: the commands the `/bizintel` Claude Code skill calls.
 
 Output is short plain text the skill can act on. Exit codes:
-0 = ok, 1 = error or invalid hand-over file, 3 = a clarification question must be asked.
+0 = ok, 1 = error or invalid hand-over file, 3 = a clarification question must be asked,
+4 = the run's search or fetch limit is reached (stop collecting and go on).
 """
 
 from __future__ import annotations
@@ -14,6 +15,15 @@ from pathlib import Path
 from pydantic import TypeAdapter, ValidationError
 
 from bizintel import __version__
+from bizintel.collect import (
+    CollectError,
+    LimitReached,
+    add_items,
+    record_fetch,
+    record_search,
+    record_unreachable,
+)
+from bizintel.collect import status as collect_status
 from bizintel.config import ConfigError, load_config
 from bizintel.job_ad import (
     JOB_AD_FILE,
@@ -49,7 +59,7 @@ from bizintel.runs import (
     write_json,
 )
 
-EXIT_OK, EXIT_ERROR, EXIT_QUESTION = 0, 1, 3
+EXIT_OK, EXIT_ERROR, EXIT_QUESTION, EXIT_LIMIT = 0, 1, 3, 4
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -88,6 +98,28 @@ def build_parser() -> argparse.ArgumentParser:
     pl = sub.add_parser("plan", help="Build the research plan (plan.json) for a run.")
     pl.add_argument("run", help="Run folder path.")
     pl.add_argument("--sector", help='Industry of the company, e.g. "Pharma", "Medtech".')
+
+    ev = sub.add_parser("evidence", help="Count searches and fetches, record evidence.")
+    evs = ev.add_subparsers(dest="action", metavar="<action>", required=True)
+    es = evs.add_parser("search", help="Record a web search before running it (counts).")
+    es.add_argument("run")
+    es.add_argument("task", help="Plan task id (S01…), or 'new' for a follow-up search.")
+    es.add_argument("--query", help="Search text (required for 'new').")
+    es.add_argument("--scope", help="Scope of a follow-up search (required for 'new').")
+    ef = evs.add_parser("fetch", help="Record a page fetch before running it (counts).")
+    ef.add_argument("run")
+    ef.add_argument("url")
+    ef.add_argument("--task", help="Task the page belongs to.")
+    ea = evs.add_parser("add", help="Store evidence items (JSON object or list).")
+    ea.add_argument("run")
+    ea.add_argument("--file", default="-", help="JSON file ('-' = stdin, the default).")
+    eu = evs.add_parser("unreachable", help="Record a page that could not be read.")
+    eu.add_argument("run")
+    eu.add_argument("url")
+    eu.add_argument("reason")
+    eu.add_argument("--task")
+    est = evs.add_parser("status", help="Searches and fetches used, evidence per scope.")
+    est.add_argument("run")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -402,6 +434,66 @@ def cmd_plan(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_evidence(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        if args.action == "search":
+            task, query, n, limit = record_search(run, args.task, args.query, args.scope)
+            print(f"OK search {task} ({n}/{limit} used): {query}")
+        elif args.action == "fetch":
+            n, limit = record_fetch(run, args.url, args.task)
+            print(f"OK fetch ({n}/{limit} used): {args.url}")
+        elif args.action == "unreachable":
+            record_unreachable(run, args.url, args.reason, args.task)
+            print(f"OK unreachable recorded: {args.url} ({args.reason})")
+        elif args.action == "add":
+            return _evidence_add(run, args.file)
+        else:
+            st = collect_status(run)
+            print(
+                f"OK status: searches {st['searches']}, fetches {st['fetches']}, "
+                f"evidence {st['evidence']}"
+            )
+            print("  per scope: " + ", ".join(f"{k} {v}" for k, v in st["per_scope"].items()))
+            print(f"  open tasks: {', '.join(st['open_tasks']) or 'none'}")
+            if st["follow_ups"]:
+                print(f"  follow-up searches: {', '.join(st['follow_ups'])}")
+            for u in st["unreachable"]:
+                print(f"  unreachable: {u['url']} ({u['reason']})")
+    except LimitReached as e:
+        print(f"LIMIT {e}. Stop collecting; go on with the evidence you have.")
+        return EXIT_LIMIT
+    except (RunError, CollectError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    return EXIT_OK
+
+
+def _evidence_add(run: Path, file: str) -> int:
+    try:
+        raw = sys.stdin.read() if file == "-" else Path(file).read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except OSError as e:
+        print(f"ERROR cannot read {file}: {e}")
+        return EXIT_ERROR
+    except json.JSONDecodeError as e:
+        print(f"ERROR evidence is not valid JSON: {e.msg} (line {e.lineno})")
+        return EXIT_ERROR
+    items = data if isinstance(data, list) else [data]
+    try:
+        added, dupes, notes = add_items(run, items, now_date())
+    except ValidationError as e:
+        _print_validation("evidence", e)
+        log_event(run, "evidence-add", "invalid", errors=len(e.errors()))
+        return EXIT_ERROR
+    log_event(run, "evidence-add", "ok", added=[e.id for e in added], duplicates=dupes)
+    ids = ", ".join(f"{e.id} ({e.publisher}, {e.published_date or 'no date'})" for e in added)
+    print(f"OK evidence: {len(added)} added{': ' + ids if ids else ''}; {dupes} already stored")
+    for note in notes:
+        print(f"NOTE {note}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -412,6 +504,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_new_run(args)
     if args.command == "check":
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
+    if args.command == "evidence":
+        return cmd_evidence(args)
     if args.command == "plan":
         return cmd_plan(args)
     if args.command == "fetch-ad":

@@ -137,9 +137,53 @@ Skip to the check (3.) if `job_ad_source` is `none`: there is no ad, and the che
      change `plan.json`.
    - Exit 1, `ERROR …`: fix what it names (usually `plan_extra.json`) and run it again.
 
+## Step 4: collect evidence
+
+Work through the tasks in `<run>/plan.json` in order (priority 1 first if time is short). The
+toolbox counts every search and page fetch; **record each one before you make it**.
+
+1. **Search task (`S…`)**: run `uv run bizintel evidence search <run> <task id>`; on `OK`, run
+   your web search with the query it prints.
+2. **Page fetch**: before every web fetch (a fetch task `F…`, or a page from a search result
+   you need to read), run `uv run bizintel evidence fetch <run> '<url>' --task <task id>`. For
+   `F…` tasks, find the page's URL with what you already know or a recorded search first.
+3. **If a page can't be read** (error, login or cookie wall, blocked, empty): run
+   `uv run bizintel evidence unreachable <run> '<url>' '<reason>' --task <task id>` and go on.
+   It is shown in the report's Methodik section.
+4. **Record what you found** with one call per task, for every result that says something
+   about the company, its people, sites, products, regulation, the industry or the region:
+   ```bash
+   uv run bizintel evidence add <run> <<'END_OF_EVIDENCE'
+   [{"task_id": "S01", "url": "https://…", "title": "…", "publisher": "cash",
+     "source_type": "business_media", "kind": "news", "language": "de",
+     "published_date": "2026-12-09",
+     "excerpt": "<words copied from the page or the search result>"}]
+   END_OF_EVIDENCE
+   ```
+   - `excerpt`: 20 to 1500 characters, **copied word for word** from the page you read, or
+     from the result's title or snippet if you didn't read the page. **Never** your own
+     summary, and never the summary your search tool writes. Pick the sentences with the
+     facts: figures, dates, names, places.
+   - `published_date`: only a date shown on the page or in the result (`"2026-12-09"`,
+     `"2026-12"`, `"2026"`). Leave it out if none is shown; never guess.
+   - `source_type`: `press_release`, `ad_hoc`, `trade_media`, `business_media`,
+     `job_portal`, `company_page`, `review_site` (kununu, Glassdoor: single voices),
+     `commercial_register` (SHAB, Moneyhouse, Zefix) or `other`.
+   - `kind`: `news`, `commercial_register`, `review` or `page`.
+   The toolbox adds the retrieval date and an id (`E1`, `E2`, …) and skips pages it already
+   has. A `NOTE` about a date before the window means: background only, not a new signal.
+5. **Follow-up searches**: when a result points to something worth checking (a named site, a
+   new manager, a programme), use the reserve:
+   `uv run bizintel evidence search <run> new --query '<text>' --scope <scope>`; it gives the
+   task id (`X01`, …) to use in `evidence add`.
+6. **Limit**: exit code 4 with `LIMIT …` means the run's searches or fetches are used up. Stop
+   collecting and go on with what you have.
+7. When done (or at the limit), run `uv run bizintel evidence status <run>` and tell the user
+   in one line: searches and fetches used, evidence per scope, pages that could not be read.
+
 ## Next steps
 
-Steps 4 onwards (evidence, signals, verification, report, email) are not built yet; they are
-added ticket by ticket (T-07 onwards in `BACKLOG.md`). After step 3, tell the user the request,
-the job ad and the research plan are in place, give the run folder path, and say the remaining steps
+Steps 5 onwards (dates, signals, verification, report, email) are not built yet; they are
+added ticket by ticket (T-08 onwards in `BACKLOG.md`). After step 4, tell the user the request,
+the job ad, the research plan and the evidence are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

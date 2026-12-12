@@ -112,13 +112,24 @@ sections below are marked where this changed them. Code still using the API is r
   tasks name the page to find (newsroom, careers page for the region, kununu, investor
   relations); the skill finds the URL.
 
-## Evidence store
+## Evidence collection (T-07)
 
-- `src/bizintel/evidence.py`: `evidence.jsonl`, one dated record per source (`E1`, `E2`, …),
-  de-duplicated by URL; a publication date after the retrieval date is rejected. Source type
-  `commercial_register` is for SHAB entries. T-07 adds `bizintel evidence add` on top of this.
-- `.claude/settings.json` allows only the toolbox commands; no connector tool is pre-allowed
-  (T-25 adds the Gmail send tool).
+- `src/bizintel/collect.py`, `bizintel evidence search|fetch|add|unreachable|status`.
+- The skill records every web search (`search <task>`, or `search new --query --scope` for a
+  follow-up `X01`, …) and every page fetch (`fetch <url>`) **before** making it. Counts come from
+  the run log; `fetch-ad` attempts count as fetches. At the plan's limit the command refuses with
+  exit code 4 (`LIMIT …`) and logs it.
+- `evidence add` takes a JSON object or list on stdin. Each item needs a task whose search or
+  fetch was recorded, an `http(s)` URL, a 20–1500 character excerpt copied from the source, and
+  optionally a publication date (not in the future). The toolbox adds the retrieval date, the id
+  (`E1`, …) and the task's scope; reviews are marked `review` (single voices). A date before the
+  window gives a `NOTE` (background only).
+- `evidence.jsonl` (`src/bizintel/evidence.py`): one record per page. Duplicates are found by a
+  normalised URL (http/https, `www.`, trailing slash, `.htm`/`.html`, tracking parameters and
+  `#` fragments ignored; `#!/` app routes kept). The job ad's URL is not stored again.
+- `evidence unreachable <url> <reason>` logs pages that could not be read, for Methodik.
+- The toolbox cannot see the pages, so it cannot prove an excerpt is a real quote; the skill is
+  told to copy, never summarise, and T-09 checks claims against the excerpts.
 
 ## Open items
 

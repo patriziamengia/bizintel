@@ -129,7 +129,12 @@ From intent + job ad + config, build a list of search tasks across the four sign
 
 #### T-07 · Evidence collector
 *(changed 12.12.)* The skill works through `plan.json` with Claude Code's web search and web fetch. For every useful result it calls `bizintel evidence add <run>` with URL, title, publisher, excerpt (quoted text, not a summary), publication date if seen, and the plan task id; the toolbox stamps the retrieval time, gives an evidence id, skips URLs already stored, and counts searches and fetches. The plan includes recent company news and Swiss commercial register (SHAB) entries; skip searches that would only find the same articles again. Failures are recorded with `bizintel evidence unreachable <run> <url> <reason>`.
-**Acceptance:** A run folder `runs/<date>_<company>/evidence.jsonl` is produced; duplicates by URL are rejected; failures (e.g. blocked sites like Kununu) are logged as `unreachable` and later shown in the Methodik section; `evidence add` refuses new searches once the search limit is reached (T-24).
+*(changed 12.12.)* Commands: `bizintel evidence search <run> <task>|new`, `evidence fetch <run> <url>` (both recorded before the search or fetch is made, and counted), `evidence add <run>` (JSON on stdin), `evidence unreachable <run> <url> <reason>`, `evidence status <run>`.
+**Acceptance:**
+- [x] A run folder `runs/<date>_<company>/evidence.jsonl` is produced
+- [x] Duplicates by URL are rejected (also http/https, `www.`, `.htm`, tracking parameters and fragments), and the job ad's URL is not stored twice
+- [x] Failures (e.g. blocked sites like Kununu) are logged as `unreachable` (shown by `evidence status`; the Methodik section reads them in T-18)
+- [x] New searches are refused once the search limit is reached (exit code 4), and fetches likewise; checked by hand on 12.12.2026 with one real search and one page that this cloud session could not reach
 
 #### T-08 · Source date extraction
 Determine `published_date` for each source in this order: structured metadata (`article:published_time`, JSON-LD `datePublished`, read by `bizintel` with a plain HTTP request, no API) → date in URL → date in text near the headline → the date Claude Code saw on the page. Keep the precision (day / month / year). Always set `retrieved_at`.

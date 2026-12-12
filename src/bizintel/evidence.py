@@ -1,4 +1,4 @@
-"""Evidence store (`evidence.jsonl`), used from T-06/T-07 on.
+"""Evidence store (`evidence.jsonl`), filled by `bizintel evidence add` (T-07).
 
 One JSON line per piece of evidence: what a source says (a quoted excerpt, not a summary), where
 it is, and its dates. Later steps cite evidence ids; the source register is built from them.
@@ -7,9 +7,11 @@ A URL is stored only once.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -31,7 +33,8 @@ class Evidence(BaseModel):
     retrieved_at: date
     language: str | None = None
     task_id: str | None = None
-    kind: Literal["news", "commercial_register", "page"] = "page"
+    scope: str | None = None  # plan scope of the task that found it
+    kind: Literal["news", "commercial_register", "page", "review"] = "page"
     important: bool = False
 
     @field_validator("language")
@@ -49,11 +52,26 @@ class Evidence(BaseModel):
 
 
 def normalize_url(url: str) -> str:
-    """Key for de-duplication: no trailing slash, no `#` fragment (except `#!/` app routes)."""
+    """Key for de-duplication. The same page under small variations gives the same key:
+    http/https, `www.`, a trailing slash, `.htm`/`.html`/`index.html`, tracking parameters
+    (`utm_*`, `fbclid`, `gclid`) and a `#` fragment (except `#!/` app routes)."""
     u = url.strip()
     if "#" in u and "#!/" not in u:
         u = u.split("#", 1)[0]
-    return u.rstrip("/")
+    parts = urlsplit(u)
+    host = parts.netloc.lower().removeprefix("www.")
+    path = re.sub(r"(/index)?\.html?$", "", parts.path).rstrip("/")
+    query = "&".join(
+        q
+        for q in parts.query.split("&")
+        if q and not re.match(r"(utm_[a-z]+|fbclid|gclid|mc_[a-z]+)=", q, re.IGNORECASE)
+    )
+    key = f"{host}{path}"
+    if query:
+        key += f"?{query}"
+    if parts.fragment.startswith("!/"):
+        key += f"#{parts.fragment}"
+    return key
 
 
 def load_evidence(run: Path) -> list[Evidence]:
