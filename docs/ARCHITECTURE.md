@@ -68,5 +68,7 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).
 - Answered 12.12.2026: no branding; English reports; default region Basel.
-- Still open: delivery (question 4) and model/budget (question 5). Current assumption: local only,
-  `claude-sonnet-5-5`, budget set in config (T-24).
+- Answered 12.12.2026: delivery is automatic email to the owner (new ticket T-25). The recipient
+  address is kept in the local config only, not in the repo.
+- Still open: model/budget (question 5). Current assumption: `claude-sonnet-5-5`, budget set in
+  config (T-24).

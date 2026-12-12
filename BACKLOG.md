@@ -201,6 +201,14 @@ Track tokens and searches per run; show the estimated cost in the UI and the run
 
 ---
 
+### Milestone H — Delivery
+
+#### T-25 · Automatic email delivery
+After a run finishes, email the PDF (attached) and a short summary (company, focus, region, HOCH/MITTEL/TIEF counts, partial yes/no) to the recipient in config (`delivery.email_to`). Sending method decided in this ticket (e.g. Gmail SMTP with an app password in `.env`). A failed send never loses the report: it stays in `runs/`, the failure is logged and shown in the UI, and the user can resend.
+**Acceptance:** Test with a fake mail server: one email per finished run, with the PDF attached; no address or password in the repo; a send failure is reported and the report is still saved.
+
+---
+
 ## 5. Definition of done for every report
 
 - [ ] Every sentence in Summary, Signals, Trends and the table ends in or belongs to a block with a `Quelle:` line.
@@ -216,5 +224,5 @@ Track tokens and searches per run; show the estimated cost in the UI and the run
 1. **job portal access (resolved: MCP server at `https://portal.example.com/mcp`).** T-05a determines on first connect whether sign-in is OAuth or a token. Later option, not in scope now: save the finished briefing back to the posting as a link or note, which would need a write tool and your OK each time.
 2. **Issuer branding (resolved: no branding).** Issuer name and footer stay optional config values, empty by default.
 3. **Default language (resolved: English).** German stays available per run (`--lang de`) or in config. Default region: Basel.
-4. **Delivery:** Local only, or should finished PDFs also be emailed or saved to a folder automatically?
+4. **Delivery (resolved: automatic email).** Every finished report is also emailed to the owner. The recipient address lives in the local, git-ignored config, never in the repo. See T-25.
 5. **Model and budget:** Which Claude model and what maximum cost per run are acceptable?
