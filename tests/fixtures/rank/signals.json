@@ -1,0 +1,150 @@
+{
+  "signals": [
+    {
+      "id": "G1",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Roche acquires Progentos for MS research",
+      "event_date": "2026-12-09",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche is acquiring the US biotech company Progentos Therapeutics.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The deal's total estimated value is upwards of USD 1.45 billion.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Integrating an acquired US biotech usually needs supply planning support in Basel.",
+        "evidence": [
+          "E2",
+          "E1"
+        ]
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 180
+      }
+    },
+    {
+      "id": "G2",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Roche to acquire Progentos Therapeutics",
+      "event_date": "2026-12-09",
+      "locations": [
+        "Basel",
+        "USA"
+      ],
+      "facts": [
+        {
+          "text": "Roche agreed to acquire Progentos Therapeutics for up to USD 1.45 billion.",
+          "evidence": [
+            "E3"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "The programme will be led from Basel, so planning roles there are likely to grow.",
+        "evidence": [
+          "E3"
+        ]
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 180
+      }
+    },
+    {
+      "id": "G3",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Roche kauft Progentos",
+      "event_date": "2026-12-10",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Roche kauft Progentos für bis zu 1,45 Mrd. Dollar.",
+          "evidence": [
+            "E6"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Die Integration dürfte in Basel Planungsstellen schaffen.",
+        "evidence": [
+          "E6"
+        ]
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 180
+      }
+    },
+    {
+      "id": "G4",
+      "category": "funding_ma_finance",
+      "company": "Roche",
+      "headline": "Roche acquires PathAI",
+      "event_date": "2026-05-07",
+      "locations": [],
+      "facts": [
+        {
+          "text": "Roche signed a definitive merger agreement to acquire PathAI.",
+          "evidence": [
+            "E5"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Digital pathology integration may need project roles.",
+        "evidence": [
+          "E5"
+        ]
+      },
+      "window_days": {
+        "min_days": 30,
+        "max_days": 180
+      }
+    },
+    {
+      "id": "G5",
+      "category": "leadership_hiring",
+      "company": "Roche",
+      "headline": "Supply chain planning understaffed in Basel",
+      "event_date": "2026-11",
+      "locations": [
+        "Basel"
+      ],
+      "facts": [
+        {
+          "text": "Employees report that supply chain planning in Basel has been understaffed since the summer.",
+          "evidence": [
+            "E4"
+          ]
+        }
+      ],
+      "job_implication": {
+        "text": "Open planning positions in Basel are likely to be filled soon.",
+        "evidence": [
+          "E4"
+        ]
+      },
+      "window_days": {
+        "min_days": 0,
+        "max_days": 90
+      }
+    }
+  ]
+}

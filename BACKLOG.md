@@ -159,7 +159,9 @@ For every claim, check that the cited source text actually supports it: numbers,
 
 #### T-11 · Source quality ranking and deduplication
 Apply the sample's source hierarchy: company press releases / ad hoc notices > trade media and business media > job portals and aggregators > review sites (flag as "Einzelstimme"). Merge duplicate stories (same event, several outlets) into one signal with the best sources first.
-**Acceptance:** Duplicate events collapse into one signal in tests; review-site-only claims are labelled as single voices.
+**Acceptance:**
+- [x] Duplicate events collapse into one signal in tests (`tests/fixtures/rank`: one acquisition reported by a press release, a trade title and two Swiss outlets in German and English becomes one signal, best sources first)
+- [x] Review-site-only claims are labelled as single voices (`single_voice: true`, label "Einzelstimme" / "single voice"; the renderer prints it in T-17)
 
 ### Milestone D — Analysis
 
@@ -188,6 +190,7 @@ Number sources in order of first appearance (`[1]`, `[2]`, …). Format: `[n] Pu
 #### T-17 · HTML/PDF renderer matching the reference
 Jinja2 templates + WeasyPrint. Cover page, running header with page numbers, priority badges (HOCH/MITTEL/TIEF colour-coded), counters on the summary page, signal cards, priority table, Methodik, source register, back-cover issuer block. Swiss German conventions (`ss` not `ß`, dates `TT.MM.JJJJ`, thousands separator `'`).
 *(added 12.12., from T-10)* The renderer refuses `signals.json` without a `verified` block whose hash matches the signals.
+*(added 12.12., from T-11)* Prints "Einzelstimme" / "single voice" next to claims with `single_voice: true`, numbers sources `[n]` in order of first citation, and requires the `ranked` block.
 **Acceptance:** Render a fixture briefing built from the reference PDF's content and compare it with the sample page by page (visual check documented with screenshots in `docs/`). File name: `BizIntel_<Sector>_<Company>_<Focus>_<Region>_<YYYY-MM-DD>.pdf`.
 
 #### T-18 · Methodik section and run metadata

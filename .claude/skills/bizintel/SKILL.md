@@ -264,9 +264,22 @@ uv run bizintel check signals <run>
    many claims were checked and removed. Don't edit `signals.json` afterwards; if you must,
    run `check signals`, `verify` and `--apply` again.
 
+## Step 8: rank sources and merge duplicates
+
+```bash
+uv run bizintel rank <run>
+```
+
+It puts every claim's sources in the sample's order (company releases, ad hoc and register
+notices first, then trade and business media, then portals, then review sites), merges
+signals about the same event into one (`MERGED` lines; the best-sourced signal is kept, at most
+3 facts, `TRIMMED` lines for the rest) and flags claims that rest only on review sites as
+single voices ("Einzelstimme"). Don't edit `signals.json` after this step. If a `MERGED` line
+joins two events that are really different, tell the user; don't work around it.
+
 ## Next steps
 
-Steps 8 onwards (source ranking, scoring, report, email) are not built yet; they are added
-ticket by ticket (T-11 onwards in `BACKLOG.md`). After step 7, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified signals are in place, give the run folder path, and say the remaining steps
+Steps 9 onwards (scoring, report, email) are not built yet; they are added
+ticket by ticket (T-12 onwards in `BACKLOG.md`). After step 8, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified and ranked signals are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

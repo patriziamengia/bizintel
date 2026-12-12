@@ -183,6 +183,29 @@ sections below are marked where this changed them. Code still using the API is r
   writes `signals.json` with a `verified` block (date, hash, counts). The renderer (T-17) must
   refuse signals without a matching `verified` hash.
 
+## Source ranking and duplicates (T-11)
+
+- `bizintel rank <run>` (`src/bizintel/rank.py`) runs after `verify --apply` and refuses
+  signals that are not verified or changed since.
+- **Hierarchy** (`SOURCE_TIER`): press release, ad hoc notice, commercial register, company
+  page (1) > trade and business media (2) > job portals and other (3) > review sites (4).
+  Within a tier the earliest published source (the original report) comes first. Each claim's
+  evidence list is sorted this way, so the first `[n]` in the report is the best source.
+- **Single voices**: a claim citing only review sites gets `single_voice: true`; the renderer
+  labels it with `SINGLE_VOICE_LABEL` ("Einzelstimme" / "single voice").
+- **Duplicates**: same company and category, event dates at most 7 days apart, and either a
+  common source or at least half of the distinctive names and figures in common (names from
+  the verifier's extractor without company, region, sector and focus words; figures without
+  bare years). Groups are joined transitively. The signal with the best source keeps its
+  headline, date, window and job implication; facts from all members are merged (identical
+  text once, with both sources), ordered best sourced first and cut to 3, the cut ones logged
+  as `rank trimmed`. `merged_from` lists the absorbed ids; each merge is logged as
+  `rank merged` with its reason.
+- Merging only moves verified claims, so `verified.hash` is updated to the ranked signals and a
+  `ranked` block (date, merged, single-voice claims) is added. Ranking twice changes nothing.
+- Signal order stays as written; priority order comes with scoring (T-12). Source numbers
+  `[n]` are given by the renderer (T-17) in order of first citation.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

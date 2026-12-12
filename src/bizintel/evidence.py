@@ -55,7 +55,7 @@ class Evidence(BaseModel):
 
 
 def to_source(ev: Evidence, source_id: str) -> Source:
-    """The register entry for a piece of evidence (numbered later, in T-11)."""
+    """The register entry for a piece of evidence (numbered by the renderer, T-17)."""
     return Source(
         id=source_id,
         publisher=ev.publisher,

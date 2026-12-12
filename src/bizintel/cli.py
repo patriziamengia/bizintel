@@ -42,6 +42,7 @@ from bizintel.job_ad import (
     now_date,
     target_region,
 )
+from bizintel.rank import rank_signals
 from bizintel.request_parser import JobAdSource, finalize_intent
 from bizintel.research_plan import (
     EXTRA_FILE,
@@ -155,6 +156,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Apply verdicts.json: remove failed and unsupported claims, mark as verified.",
     )
+
+    rk = sub.add_parser(
+        "rank", help="Order sources best first, merge duplicate events, flag single voices."
+    )
+    rk.add_argument("run")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -741,6 +747,54 @@ def _verify_apply(run: Path, data: dict, signals: list[dict]) -> int:
     return EXIT_OK
 
 
+def cmd_rank(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        plan = load_plan(run)
+        evidence = load_evidence(run)
+    except (RunError, CollectError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    path = run / SIGNALS_FILE
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    verified = data.get("verified")
+    if not verified:
+        print("ERROR signals are not verified; run `bizintel verify --apply` first")
+        return EXIT_ERROR
+    if verified.get("hash") != signals_hash(data["signals"]):
+        print("ERROR signals.json changed after verification; run check, verify and --apply again")
+        return EXIT_ERROR
+    ranked, merges, trimmed = rank_signals(data["signals"], evidence, known_words_for(plan))
+    for m in merges:
+        log_event(run, "rank", "merged", into=m["into"], merged=m["merged"], reason=m["reason"])
+        print(f"MERGED {', '.join(m['merged'])} into {m['into']}: {m['reason']}")
+    for t in trimmed:
+        log_event(run, "rank", "trimmed", signal=t["signal"], source=t["from"], text=t["text"])
+        print(f"TRIMMED {t['signal']} (fact from {t['from']}, more than 3 facts): {t['text']}")
+    voices = sum(
+        c.get("single_voice", False) for s in ranked for c in [*s["facts"], s["job_implication"]]
+    )
+    write_json(
+        path,
+        {
+            "verified": {**verified, "hash": signals_hash(ranked)},
+            "ranked": {
+                "date": now_date().isoformat(),
+                "merged": sum(len(m["merged"]) for m in merges),
+                "single_voice_claims": voices,
+            },
+            "signals": ranked,
+        },
+    )
+    log_event(run, "rank", "ok", signals=len(ranked), merged=len(merges), single_voice=voices)
+    print(
+        f"OK ranked: {len(ranked)} signals; {sum(len(m['merged']) for m in merges)} merged; "
+        f"{voices} single-voice claims"
+    )
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -757,6 +811,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_evidence(args)
     if args.command == "verify":
         return cmd_verify(args)
+    if args.command == "rank":
+        return cmd_rank(args)
     if args.command == "dates":
         return cmd_dates(args)
     if args.command == "plan":
