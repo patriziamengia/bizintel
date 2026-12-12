@@ -105,6 +105,19 @@ sections below are marked where this changed them. Code still using the API is r
   settings must list that name too. The skill's own instructions also forbid the write tools, as a
   second safeguard.
 - The server address and sign-in are handled by the connector, so no URL or token is stored here.
+- Flow (skill step 2, built in T-05a): `list_opportunities` → `portal_candidates.json` →
+  `bizintel pick-portal` (role words must all appear in the title, other companies filtered out;
+  one match is taken, several or none give a numbered question, `--choice N` takes the answer) →
+  `get_opportunity` → `portal_opportunity.json` → `get_company_signals(refresh=true)` →
+  `portal_signals.json` → `bizintel import-portal`.
+- `src/bizintel/portal.py` reads only whitelisted fields. It writes `job_ad.json` (retrieval
+  date = `postingCapturedAt` as a Swiss calendar day; no publication date, job portal has none),
+  `portal.json` (posting link, company id, aliases, website, offline flag, commute, share line)
+  and seed evidence. Notes, contacts, salary, CV and folder fields are never copied (tested).
+- `src/bizintel/evidence.py`: `evidence.jsonl`, one dated record per source (`E1`, `E2`, …),
+  de-duplicated by URL. job portal news become `business_media`, SHAB entries the new source type
+  `commercial_register`, and the share line a `share` record dated with the run date and linked
+  to the job portal posting. T-07 adds `bizintel evidence add` on top of this.
 
 ## Open items
 

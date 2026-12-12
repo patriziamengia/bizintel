@@ -43,6 +43,7 @@ class SourceType(StrEnum):
     JOB_PORTAL = "job_portal"
     COMPANY_PAGE = "company_page"
     REVIEW_SITE = "review_site"
+    COMMERCIAL_REGISTER = "commercial_register"  # SHAB / Handelsregister
     OTHER = "other"
 
 

@@ -131,7 +131,10 @@ Resolve the request like this:
    - `aktie` → one line for the finance section. Its source (`ROP.SW`, as of the run date) goes in the register.
 4. `get_company_signals(companyId, max=30, refresh=true)` → more news **plus Swiss commercial register (SHAB) entries** as extra dated evidence.
 The skill saves the raw tool answers in the run folder (`portal_opportunity.json`, `portal_signals.json`); `bizintel import-portal <run>` maps them into `job_ad.json` and seed evidence.
-**Acceptance:** `import-portal` tested against a recorded answer (fixture of the Roche S&OP posting); a test checks that `.claude/settings.json` denies every portal connector tool not on the allow list; if the connector is not available, the skill says so and asks for a paste or URL instead.
+**Acceptance:**
+- [x] `import-portal` tested against a recorded answer (`tests/fixtures/portal/`: the Roche S&OP posting, its company signals and the Roche posting list, recorded 12.12.2026 with private fields removed); also tested: posting pick by rule with a numbered question when several match, de-duplicated dated seed evidence, offline warning, and that no private field reaches an output file
+- [x] A test checks that `.claude/settings.json` denies every portal connector tool not on the allow list (`tests/test_settings.py`, since T-04b)
+- [x] If the connector is not available, the skill says so and asks for a paste or URL instead (SKILL.md step 2; same when no posting is found)
 
 ### Milestone C — Research engine
 

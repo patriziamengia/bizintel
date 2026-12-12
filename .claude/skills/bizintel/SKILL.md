@@ -88,8 +88,29 @@ Skip to the check (3.) if `job_ad_source` is `none`: there is no ad, and the che
      `uv run bizintel fetch-ad <run>` instead: it writes a draft `job_ad.json` and lists what it
      could not find; fill those fields in from the draft's `text` if the ad says them. If both
      fail, tell the user the page could not be read and ask them to paste the ad. Stop there.
-   - **`portal`**: handled in T-05a (not built yet). Tell the user and ask for a paste or the
-     ad's URL instead. Stop there.
+   - **`portal`**: read it from the portal connector connector (read tools only), in this order.
+     If the connector's tools are not available in this session, tell the user that job portal
+     can't be reached from here and ask for a pasted ad or the ad's URL. Stop there.
+     1. Call `list_opportunities` with `query` = the company from `intent.json` and save the
+        answer, unchanged, as `<run>/portal_candidates.json`.
+     2. Run `uv run bizintel pick-portal <run>`. It matches the role against the titles.
+        - `OK posting <id>: …`: use that id.
+        - `QUESTION …` with a numbered list: show the list to the user exactly as printed, ask
+          which one, and **stop**. With their answer run
+          `uv run bizintel pick-portal <run> --choice <number>`.
+        - `ERROR no job portal posting found …`: tell the user and ask for a paste or URL. Stop.
+     3. Call `get_opportunity` with that id; save the answer unchanged as
+        `<run>/portal_opportunity.json`.
+     4. Call `get_company_signals` with `companyId` from that answer, `max` 30 and `refresh`
+        true; save the answer unchanged as `<run>/portal_signals.json`. If this call fails, go
+        on without it (the import says so).
+     5. Run `uv run bizintel import-portal <run>`. It writes `job_ad.json` and the first
+        evidence (company news, commercial register entries, share price) itself; **don't
+        write or edit `job_ad.json` for job portal**. Pass any `WARNING` on to the user. Then go
+        straight to the check (3. below).
+
+     The saved answers contain private data (notes, contacts, salary, commute). Don't repeat
+     any of it in the chat; the toolbox reads only what the report needs.
 
 2. `job_ad.json` fields:
 
@@ -124,6 +145,6 @@ Skip to the check (3.) if `job_ad_source` is `none`: there is no ad, and the che
 ## Next steps
 
 Steps 3 onwards (research plan, evidence, signals, verification, report, email) are not built
-yet; they are added ticket by ticket (T-05a onwards in `BACKLOG.md`). After step 2, tell the user
+yet; they are added ticket by ticket (T-06 onwards in `BACKLOG.md`). After step 2, tell the user
 the request and the job ad are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.
