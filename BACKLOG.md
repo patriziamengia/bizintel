@@ -111,7 +111,10 @@ Interface `JobAdProvider.resolve(intent) -> JobAd(title, company, location, text
 3. **PortalProvider** — reads from the job portal / portal connector **MCP server** (see T-05a). Resolves requests like "the job portal ad for Roche S&OP" by searching the user's saved postings.
 
 *(changed 12.12.)* The skill does the reading: pasted text as given, a URL with Claude Code's web fetch (or `bizintel fetch-ad <url>` with plain HTTP when the fetch tool loses the date or structure), job portal via T-05a. It writes `job_ad.json`; `bizintel check job-ad` validates it and turns it into source `[0]`.
-**Acceptance:** The job ad becomes source `[0]` in the source register, with its retrieval date. Location from the ad overrides the config region unless the user says otherwise. Tests for `check job-ad` with one fixture per source type.
+**Acceptance:**
+- [x] The job ad becomes source `[0]` in the source register (`sources.json`), with its retrieval date
+- [x] Location from the ad overrides the config region unless the user says otherwise (the region named in the request wins; written to `target.json`)
+- [x] Tests for `check job-ad` with one fixture per source type (`tests/fixtures/job_ad/`: pasted, url, portal), plus `fetch-ad` against a saved careers page
 
 #### T-05a · job portal via the portal connector connector (read-only) *(changed 12.12.)*
 No MCP client code: the skill uses the portal connector connector that is already connected to the owner's Claude account. **Allowed read tools:** `list_opportunities`, `get_opportunity`, `get_company_signals`, `list_watches`. Every write tool (all `save_*`, `edit_*`, `update_*`, `delete_*`, `set_*`, `add_*`, `create_*`, `remove_*`, and other tools that change data) is listed under `deny` in `.claude/settings.json`, so Claude Code cannot call them even by mistake.

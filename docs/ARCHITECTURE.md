@@ -75,6 +75,25 @@ sections below are marked where this changed them. Code still using the API is r
 - The Anthropic API code from T-04 (`llm.py`, the `anthropic` dependency, live API tests) was
   removed in T-04b.
 
+## Job ad (T-05)
+
+- Skill step 2 gets the ad and writes `job_ad.json`: pasted text (the toolbox always takes the
+  text from `pasted.txt`, never a retelling), a URL read with Claude Code's web fetch, or
+  `bizintel fetch-ad <run>` as a plain-HTTP fallback (`src/bizintel/job_ad.py`: reads
+  schema.org `JobPosting` JSON-LD first, else the visible page text without scripts, menus and
+  footers, and writes a draft). job portal comes in T-05a.
+- `bizintel check job-ad <run>` validates the file and writes:
+  - `sources.json`, the source register, with the ad as source `[0]` (type `job_portal`, its
+    posted date if the ad shows one, and always a retrieval date: today for a paste or URL, the
+    job portal capture date for job portal). Later steps append to it; a re-check replaces only `[0]`.
+  - `target.json`: the region for the report. The region named in the request wins, then the
+    location in the ad, then the config region (Basel). Coordinates come from the ad (job portal) or
+    the config; otherwise they stay empty for T-13.
+- Fills `company` / `role_title` in `intent.json` from the ad when the request didn't name them,
+  and renames the run folder then. If the request names another company than the ad, it asks
+  (exit 3) instead of choosing.
+- A fetched ad under 150 characters counts as not extracted; dates in the future are rejected.
+
 ## job portal / portal connector connector (T-05a)
 
 - Changed 12.12.: no MCP client code; the skill uses the connector in the owner's Claude account.

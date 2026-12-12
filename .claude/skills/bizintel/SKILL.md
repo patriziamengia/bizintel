@@ -75,9 +75,55 @@ duties), that is the **pasted ad**; the request is the short instruction around 
    - Exit code 1, lines starting `ERROR`: fix those fields in `intent.json` and check again. If it
      still fails, stop and show the errors to the user.
 
+## Step 2: get the job ad
+
+Skip to the check (3.) if `job_ad_source` is `none`: there is no ad, and the check sets the region.
+
+1. Get the ad, depending on `job_ad_source`:
+   - **`pasted`**: the toolbox already has the text. Read it and write `<run>/job_ad.json` with
+     the fields below, but **without** `text`.
+   - **`url`**: fetch the page with your web fetch tool. Copy the **ad text itself** (title,
+     duties, profile; no menus, cookie banners or "similar jobs") into `text`, word for word, not
+     summarised. If the fetch fails, comes back without the ad, or loses the date, run
+     `uv run bizintel fetch-ad <run>` instead: it writes a draft `job_ad.json` and lists what it
+     could not find; fill those fields in from the draft's `text` if the ad says them. If both
+     fail, tell the user the page could not be read and ask them to paste the ad. Stop there.
+   - **`portal`**: handled in T-05a (not built yet). Tell the user and ask for a paste or the
+     ad's URL instead. Stop there.
+
+2. `job_ad.json` fields:
+
+   | Field | Meaning |
+   |---|---|
+   | `source` | `"pasted"`, `"url"` or `"portal"`: the same as `job_ad_source` in `intent.json`. |
+   | `title` | The job title exactly as in the ad. |
+   | `company` | The employer as the ad names it ("Lonza AG", "F. Hoffmann-La Roche AG"). If an agency posts the ad, the client company if named, else ask the user. |
+   | `location` | The work place as in the ad ("Visp", "Basel"). `null` if the ad doesn't say. |
+   | `text` | Only for `url`: the ad text, unchanged. |
+   | `url` | The ad's own URL if known (for `url`: the page you fetched). `null` otherwise. |
+   | `publisher` | Who published the page ("Lonza Careers", "jobs.ch"). `null` for a paste. |
+   | `posted_date` | Publication date if the ad or page shows one: `"2026-11-28"`, `"2026-11"` or `"2026"`. `null` if not shown. **Never guess it.** |
+   | `language` | Language of the ad: `"en"`, `"de"` or `"fr"`. |
+
+   The toolbox adds the retrieval date itself; don't write `retrieved_at` for a paste or a URL.
+
+3. Check it:
+   ```bash
+   uv run bizintel check job-ad <run>
+   ```
+   - Exit 0, `OK job-ad: source [0] = …`: tell the user in one line which ad is source [0] and
+     which region the report uses (and why: named in the request, from the ad, or the default).
+     If the company or role came from the ad, say so. If a `WARNING` line says the ad is offline,
+     pass it on. Use the `RUN <path>` it prints (the folder may have been renamed).
+   - Exit 3, `QUESTION …` (the ad is from another company than the one requested): ask exactly
+     that and **stop**. When they answer, set `company` in `intent.json` (and fix `job_ad.json`
+     if they gave you another ad), then run
+     `uv run bizintel check job-ad <run> --answer '<their answer>'`.
+   - Exit 1, `ERROR …`: fix `job_ad.json` and check again. If it still fails, show the errors.
+
 ## Next steps
 
-Steps 2 onwards (job ad, research plan, evidence, signals, verification, report, email) are not
-built yet; they are added ticket by ticket (T-05 onwards in `BACKLOG.md`). After step 1, tell the
-user the request is understood, give the run folder path, and say the remaining steps aren't
-available yet. Then stop.
+Steps 3 onwards (research plan, evidence, signals, verification, report, email) are not built
+yet; they are added ticket by ticket (T-05a onwards in `BACKLOG.md`). After step 2, tell the user
+the request and the job ad are in place, give the run folder path, and say the remaining steps
+aren't available yet. Then stop.

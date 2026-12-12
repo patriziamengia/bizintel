@@ -14,7 +14,21 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from bizintel import __version__
-from bizintel.request_parser import finalize_intent
+from bizintel.config import ConfigError, load_config
+from bizintel.job_ad import (
+    JOB_AD_FILE,
+    SOURCES_FILE,
+    TARGET_FILE,
+    CompanyMismatch,
+    JobAdProblem,
+    check_job_ad,
+    extract_job_ad,
+    fetch_html,
+    job_ad_source,
+    now_date,
+    target_region,
+)
+from bizintel.request_parser import JobAdSource, finalize_intent
 from bizintel.runs import (
     RunError,
     load_paste,
@@ -49,9 +63,16 @@ def build_parser() -> argparse.ArgumentParser:
     nr.add_argument("--runs-dir", help="Where run folders go (default: ./runs).")
 
     ck = sub.add_parser("check", help="Validate a hand-over file in a run folder.")
-    ck.add_argument("step", choices=["intent"], help="Which hand-over file to check.")
+    ck.add_argument("step", choices=["intent", "job-ad"], help="Which hand-over file to check.")
     ck.add_argument("run", help="Run folder path, as printed by new-run.")
     ck.add_argument("--answer", help="The user's answer to a clarification question (logged).")
+
+    fa = sub.add_parser(
+        "fetch-ad",
+        help="Fetch the job ad URL with plain HTTP and write a draft job_ad.json.",
+    )
+    fa.add_argument("run", help="Run folder path.")
+    fa.add_argument("--url", help="URL to fetch (default: the URL from intent.json).")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -134,6 +155,155 @@ def cmd_check_intent(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _print_validation(prefix: str, err: ValidationError) -> None:
+    for e in err.errors():
+        loc = ".".join(str(p) for p in e["loc"]) or "(top level)"
+        print(f"ERROR {prefix}.{loc}: {e['msg']}")
+
+
+def _load_intent(run: Path) -> dict | None:
+    path = run / "intent.json"
+    if not path.exists():
+        print("ERROR intent.json is missing; run `bizintel check intent` first")
+        return None
+    intent = json.loads(path.read_text(encoding="utf-8"))
+    if intent.get("clarification_question"):
+        print("ERROR intent.json still has an open question; ask it and re-check the intent first")
+        return None
+    return intent
+
+
+def _write_register(run: Path, source: dict | None) -> None:
+    """Put the job ad at `[0]` of sources.json; keep any other sources already there."""
+    path = run / SOURCES_FILE
+    existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    rest = [s for s in existing if s.get("id") != "0"]
+    write_json(path, ([source] if source else []) + rest)
+
+
+def cmd_check_job_ad(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        cfg = load_config()
+    except (RunError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    intent = _load_intent(run)
+    if intent is None:
+        return EXIT_ERROR
+    if args.answer:
+        log_event(run, "check-job-ad", "answer", answer=args.answer)
+    radius = load_request(run).get("radius_km")
+    path = run / JOB_AD_FILE
+    expected = JobAdSource(intent.get("job_ad_source") or "none")
+
+    if not path.exists():
+        if expected is not JobAdSource.NONE:
+            print(f"ERROR {path} is missing; the request asks for a {expected.value} job ad")
+            return EXIT_ERROR
+        target = target_region(intent, None, cfg.region.model_dump(), radius)
+        write_json(run / TARGET_FILE, target)
+        _write_register(run, None)
+        log_event(run, "check-job-ad", "ok", source="none", region=target["name"])
+        print("OK job-ad: none (no job ad in this request)")
+        print(f"  region: {target['name']} ({target['origin']}, {target['radius_km']} km)")
+        print(f"RUN {run}")
+        return EXIT_OK
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        print(f"ERROR job_ad.json is not valid JSON: {e.msg} (line {e.lineno})")
+        log_event(run, "check-job-ad", "invalid", error="json")
+        return EXIT_ERROR
+    try:
+        ad = check_job_ad(data, intent=intent, pasted_text=load_paste(run), today=now_date())
+    except ValidationError as e:
+        _print_validation("job_ad", e)
+        log_event(run, "check-job-ad", "invalid", errors=len(e.errors()))
+        return EXIT_ERROR
+    except JobAdProblem as e:
+        for line in e.lines:
+            print(f"ERROR {line}")
+        log_event(run, "check-job-ad", "invalid", errors=len(e.lines))
+        return EXIT_ERROR
+    except CompanyMismatch as e:
+        log_event(run, "check-job-ad", "question", question=e.question)
+        print(f"QUESTION {e.question}")
+        print(f"RUN {run}")
+        return EXIT_QUESTION
+
+    source = job_ad_source(ad)
+    target = target_region(intent, ad, cfg.region.model_dump(), radius)
+    write_json(path, ad.model_dump(mode="json"))
+    _write_register(run, source.model_dump(mode="json"))
+    write_json(run / TARGET_FILE, target)
+
+    filled = {}
+    if not intent.get("company"):
+        filled["company"] = ad.company
+    if not intent.get("role_title"):
+        filled["role_title"] = ad.title
+    if filled:
+        intent.update(filled)
+        write_json(run / "intent.json", intent)
+        if "company" in filled:
+            run = name_after_company(run, ad.company)
+
+    log_event(
+        run,
+        "check-job-ad",
+        "ok",
+        source=ad.source.value,
+        company=ad.company,
+        region=target["name"],
+        region_origin=target["origin"],
+        offline=ad.offline,
+    )
+    print(f"OK job-ad: source [0] = {source.publisher}: {source.title} ({source.date_label()})")
+    print(f"  retrieved: {ad.retrieved_at:%d.%m.%Y}")
+    if ad.url:
+        print(f"  url: {ad.url}")
+    print(f"  region: {target['name']} ({target['origin']}, {target['radius_km']} km)")
+    for field, value in filled.items():
+        print(f"  intent.{field} taken from the ad: {value}")
+    if ad.offline:
+        print("WARNING the ad is offline; the cover will say so")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
+def cmd_fetch_ad(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+    except RunError as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    url = args.url
+    if not url:
+        intent_path = run / "intent.json"
+        intent = json.loads(intent_path.read_text("utf-8")) if intent_path.exists() else {}
+        url = intent.get("ad_reference") if intent.get("job_ad_source") == "url" else None
+    if not url:
+        print("ERROR no URL: pass --url or check the intent first")
+        return EXIT_ERROR
+    try:
+        final_url, html = fetch_html(url)
+    except (OSError, ValueError) as e:
+        log_event(run, "fetch-ad", "unreachable", url=url, reason=str(e))
+        print(f"ERROR could not fetch {url}: {e}")
+        return EXIT_ERROR
+    draft = extract_job_ad(html, final_url, now_date())
+    write_json(run / JOB_AD_FILE, draft)
+    log_event(run, "fetch-ad", "ok", url=final_url, chars=len(draft.get("text") or ""))
+    missing = [k for k in ("title", "company", "location", "posted_date") if not draft.get(k)]
+    print(f"OK draft {run / JOB_AD_FILE} ({len(draft.get('text') or '')} characters of text)")
+    if missing:
+        print(f"  fill in from the ad text if it says: {', '.join(missing)}")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -143,7 +313,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "new-run":
         return cmd_new_run(args)
     if args.command == "check":
-        return cmd_check_intent(args)
+        return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
+    if args.command == "fetch-ad":
+        return cmd_fetch_ad(args)
     print(f"'{args.command}' is not implemented yet.", file=sys.stderr)
     return 2
 
