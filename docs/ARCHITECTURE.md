@@ -58,29 +58,34 @@ sections below are marked where this changed them. Code still using the API is r
   `find_watch()` matches any of those names.
 - `version: 1` is stored so later format changes can be migrated.
 
-## LLM layer and request parser (T-04)
+## Request parsing and the skill (T-04, T-04b)
 
-- *(API parts removed in T-04b; the rules below stay and move to `bizintel check intent`.)*
-- `src/bizintel/llm.py`: the `LLMClient` interface, `AnthropicLLM` (real) and `FakeLLM` (tests).
-  `structured()` sends a JSON schema through `output_config.format` and returns the parsed object
-  plus token usage. Refusals, cut-off answers and invalid JSON raise `LLMError`.
-- `src/bizintel/request_parser.py`: one low-effort call turns the request (and up to 6,000
-  characters of a pasted ad, marked as data) into an `Intent`. An invalid answer is retried once.
-- Decided in code, not by the model: the job-ad source (job portal mention > pasted text > URL >
-  none), the URL (copied exactly from the request), and whether to ask. If the company is unknown
-  and no ad can name it, the parser returns a `clarification_question` (fallback text in DE/EN/FR)
-  and the run waits for an answer. An empty request asks without calling the model.
-- The parser returns only what the request says; config defaults (region, focus) are applied later.
-- Live tests: `uv run pytest -m live` (needs `ANTHROPIC_API_KEY`, costs a few cents).
+- `.claude/skills/bizintel/SKILL.md`: the `/bizintel` skill. Step 1 is built: create the run
+  folder, write `intent.json`, run `bizintel check intent`, ask the question if one comes back.
+- `src/bizintel/runs.py`: run folders. A run starts as `runs/<date>_<HHMMSS>/` (the company is not
+  known yet) and is renamed once to `runs/<date>_<Company>/` when `check intent` knows it. Holds
+  `request.json`, `pasted.txt` and `run_log.jsonl` (one JSON line per step; Methodik values are
+  read from here).
+- `src/bizintel/request_parser.py`: `finalize_intent()` validates the skill's `intent.json` and
+  applies the rules decided in code: job-ad source (job portal mention > pasted text > URL > none),
+  the URL copied exactly from the request, and the clarification question when the company is
+  unknown and no ad can name it (fallback text in DE/EN/FR).
+- Toolbox exit codes: 0 ok, 1 error or invalid file (each problem printed as `ERROR …`),
+  3 a question must be asked (`QUESTION …`). Paths are printed as `RUN <path>`.
+- The Anthropic API code from T-04 (`llm.py`, the `anthropic` dependency, live API tests) was
+  removed in T-04b.
 
-## job portal / portal connector MCP (T-05a)
+## job portal / portal connector connector (T-05a)
 
-- Client: official `mcp` Python SDK, Streamable HTTP. Read-only allow-list:
-  `list_opportunities`, `get_opportunity`, `get_company_signals`, `list_watches`. Everything else is
-  blocked in code.
-- **To verify in T-05a:** the backlog names `https://portal.example.com/mcp`, but the environment this
-  skeleton was built in only reaches `job.portal.me`. The URL is a config value (`PORTAL_MCP_URL`);
-  T-05a confirms the correct host and the auth method (OAuth vs. static token) and records it here.
+- Changed 12.12.: no MCP client code; the skill uses the connector in the owner's Claude account.
+  `.claude/settings.json` allows only `list_opportunities`, `get_opportunity`,
+  `get_company_signals`, `list_watches` and denies the other 54 tools of the server (list kept in
+  `tests/fixtures/portal_connector_tools.txt`; a test fails if a listed tool has no decision).
+- **To check in T-23:** the tool names use the prefix `mcp__portal connector__`, as in this
+  cloud session. If the connector shows up under another name on the owner's computer, the
+  settings must list that name too. The skill's own instructions also forbid the write tools, as a
+  second safeguard.
+- The server address and sign-in are handled by the connector, so no URL or token is stored here.
 
 ## Open items
 

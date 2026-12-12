@@ -1,0 +1,28 @@
+{
+  "request": "Bitte mach einen Hintergrundcheck zur Stelle Leiter IT-Finance bei Novartis in Zürich",
+  "pasted": null,
+  "intent_json": {
+    "company": "Novartis",
+    "role_title": "Leiter IT-Finance",
+    "function_focus": [
+      "IT",
+      "Finance"
+    ],
+    "region": "Zürich",
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "de",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": "Novartis",
+    "function_focus": [
+      "IT",
+      "Finance"
+    ],
+    "region": "Zürich",
+    "request_language": "de",
+    "job_ad_source": "none"
+  },
+  "needs_clarification": false
+}

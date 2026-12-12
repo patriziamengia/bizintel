@@ -1,0 +1,18 @@
+{
+  "request": "",
+  "pasted": null,
+  "intent_json": {
+    "company": null,
+    "role_title": null,
+    "function_focus": [],
+    "region": null,
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": null
+  },
+  "needs_clarification": true
+}

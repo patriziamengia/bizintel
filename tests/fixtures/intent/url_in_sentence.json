@@ -1,0 +1,22 @@
+{
+  "request": "background check for this ad https://jobs.lonza.com/job/Basel/Head-S-OP/123, thanks",
+  "pasted": null,
+  "intent_json": {
+    "company": "Lonza",
+    "role_title": "Head S&OP",
+    "function_focus": [
+      "Supply Chain Planning",
+      "Operations"
+    ],
+    "region": "Basel",
+    "job_ad_source": "url",
+    "ad_reference": "https://jobs.lonza.com/job/Basel/Head-S-OP/123",
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "expect": {
+    "job_ad_source": "url",
+    "ad_reference": "https://jobs.lonza.com/job/Basel/Head-S-OP/123"
+  },
+  "needs_clarification": false
+}

@@ -1,0 +1,20 @@
+{
+  "request": "background check on Lonza",
+  "pasted": null,
+  "intent_json": {
+    "company": "Lonza",
+    "role_title": null,
+    "function_focus": [],
+    "region": null,
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": "Lonza",
+    "role_title": null,
+    "function_focus": []
+  },
+  "needs_clarification": false
+}

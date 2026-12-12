@@ -1,0 +1,20 @@
+{
+  "request": "https://careers.example.com/job/12345",
+  "pasted": null,
+  "intent_json": {
+    "company": null,
+    "role_title": null,
+    "function_focus": [],
+    "region": null,
+    "job_ad_source": "url",
+    "ad_reference": "https://careers.example.com/job/12345",
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": null,
+    "job_ad_source": "url",
+    "ad_reference": "https://careers.example.com/job/12345"
+  },
+  "needs_clarification": false
+}

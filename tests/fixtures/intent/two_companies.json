@@ -1,0 +1,21 @@
+{
+  "request": "the IT finance role at Roche or Novartis, I forgot which",
+  "pasted": null,
+  "intent_json": {
+    "company": null,
+    "role_title": null,
+    "function_focus": [
+      "IT",
+      "Finance"
+    ],
+    "region": null,
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "en",
+    "clarification_question": "Is the IT finance role at Roche or at Novartis?"
+  },
+  "expect": {
+    "company": null
+  },
+  "needs_clarification": true
+}

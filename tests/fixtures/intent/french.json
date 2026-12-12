@@ -1,0 +1,22 @@
+{
+  "request": "vérification pour le poste de contrôleur financier chez Nestlé à Vevey",
+  "pasted": null,
+  "intent_json": {
+    "company": "Nestlé",
+    "role_title": "Contrôleur financier",
+    "function_focus": [
+      "Finance"
+    ],
+    "region": "Vevey",
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "fr",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": "Nestlé",
+    "region": "Vevey",
+    "request_language": "fr"
+  },
+  "needs_clarification": false
+}

@@ -1,0 +1,24 @@
+{
+  "request": "Lonza, Head S&OP Integrated Biologics, Basel",
+  "pasted": "Head S&OP Integrated Biologics (m/f/d)\nLonza AG, Basel, Switzerland\nYou lead the Sales & Operations Planning process for the Integrated Biologics business ...",
+  "intent_json": {
+    "company": "Lonza",
+    "role_title": "Head S&OP Integrated Biologics",
+    "function_focus": [
+      "Supply Chain Planning",
+      "Operations"
+    ],
+    "region": "Basel",
+    "job_ad_source": "pasted",
+    "ad_reference": null,
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": "Lonza",
+    "region": "Basel",
+    "job_ad_source": "pasted",
+    "ad_reference": null
+  },
+  "needs_clarification": false
+}

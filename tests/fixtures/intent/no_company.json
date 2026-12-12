@@ -1,0 +1,19 @@
+{
+  "request": "check the pharma job in Basel",
+  "pasted": null,
+  "intent_json": {
+    "company": null,
+    "role_title": null,
+    "function_focus": [],
+    "region": "Basel",
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "en",
+    "clarification_question": "Which company is the pharma job in Basel with?"
+  },
+  "expect": {
+    "company": null,
+    "region": "Basel"
+  },
+  "needs_clarification": true
+}

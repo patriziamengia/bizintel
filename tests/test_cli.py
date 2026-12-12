@@ -17,7 +17,7 @@ def test_help_prints_usage(capsys):
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert "usage: bizintel" in out
-    for cmd in ("run", "add", "list-runs", "serve"):
+    for cmd in ("new-run", "check", "add", "list-runs"):
         assert cmd in out
 
 

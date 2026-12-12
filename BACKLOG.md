@@ -93,13 +93,16 @@ Parse the entry-field text with one LLM call returning JSON: `company`, `role_ti
 **Acceptance:**
 - [x] Tests with at least 8 example inputs (10), including `do a background check for the job portal ad for Roche S&OP position`, a bare URL, a German-language request and a request with no role. Offline with canned answers; the same examples run live with `uv run pytest -m live` when an API key is set (not yet run).
 - [x] Ambiguous fields come back as `null` plus a `clarification_question`
-- [ ] The UI shows that question instead of guessing → *(changed 12.12.)* the skill asks the question in the chat and waits; checked in T-04b
+- [x] The UI shows that question instead of guessing → *(changed 12.12.)* the skill asks the question in the chat and waits; checked in T-04b
 
 *(changed 12.12.)* The LLM call in this ticket is replaced in T-04b: Claude Code fills `intent.json` itself, and the rules from T-04 (job-ad source, URL, clarification) are applied by `bizintel check intent`.
 
 #### T-04b · Claude Code hand-over and skill skeleton *(new 12.12.)*
 Remove the Anthropic API code (`AnthropicLLM`, the `anthropic` dependency, the live API tests). Add `bizintel new-run "<request>" [--paste file]` (creates the run folder, prints its path) and `bizintel check intent <run>` (validates `intent.json`, applies the T-04 rules, writes the result back, prints the clarification question if there is one). Add `.claude/skills/bizintel/SKILL.md` with step 1 only: read the request, write `intent.json` per the documented schema, run `check intent`, and if a question comes back, ask it in the chat and stop. Add `.claude/settings.json` that allows the `bizintel` commands and blocks every portal connector write tool.
-**Acceptance:** Tests for `new-run` and `check intent` with the 10 T-04 examples as JSON files; no `anthropic` import left in the code; `/bizintel check the pharma job in Basel` in Claude Code asks which company (checked by hand, noted in the run log).
+**Acceptance:**
+- [x] Tests for `new-run` and `check intent` with the 10 T-04 examples as JSON files (`tests/fixtures/intent/`)
+- [x] No `anthropic` import left in the code (test)
+- [x] `/bizintel check the pharma job in Basel` asks which company: checked by hand on 12.12.2026 by following SKILL.md step by step in a Claude Code session; `check intent` returned `QUESTION Which company is the pharma job in Basel with?` (exit 3) and logged it. Invoking the skill by its slash command in a fresh session is part of T-23.
 
 #### T-05 · Job ad resolver (pluggable)
 Interface `JobAdProvider.resolve(intent) -> JobAd(title, company, location, text, url, posted_date, retrieved_at)` with three implementations:
