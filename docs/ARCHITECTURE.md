@@ -261,6 +261,35 @@ sections below are marked where this changed them. Code still using the API is r
   location-independent roles (signals with a remote location, via their facts' sources).
   T-14 uses these sentences in the executive summary.
 
+## Executive summary and narrative (T-14)
+
+- **Points** (`scoring.points`, rules in `scoring_rules.json` → `points`): level (HOCH 300,
+  MITTEL 200, TIEF 100) + place (in the radius or remote 30, Switzerland 10, unknown 5,
+  abroad 0) + 4 per focus keyword (max 5) + up to 30 for a window that opens soon. Stored in
+  each signal's `score` with its `location` kind.
+- **`bizintel summary`** (`src/bizintel/narrative.py`) writes `summary.json`: counters
+  (HOCH, MITTEL, TIEF, total) and the Top 5 leads: HOCH and MITTEL signals by points; when
+  `region.json` has Plan B employers, a Plan B lead takes the last place
+  (`leads.plan_b_last`, as in the sample). Without it, the five highest-scored signals.
+- **`narrative.json`** (the skill): key insight, lead texts, Industry Mood and trends, as
+  sentences that each list claim ids: signal claims (`G9.facts[0]`, `G9.job_implication`),
+  region claims (`R` key insight, `S` sites, `P` Plan B) and context claims `N` with their
+  own evidence.
+- **`bizintel check narrative`**: structure first (unknown ids, sentences without claims,
+  leads that don't match `summary.json`); then the verifier's automatic check (T-10) on every
+  `N` claim (against its evidence) and every sentence (against its claims' texts and their
+  evidence). `FAIL` stops the check, or with `--drop` removes the sentence. Items with
+  nothing checkable need the skill's verdicts in `narrative_verdicts.json`; verdicts older than
+  `narrative.json` are ignored. Unsupported items are removed and logged; a sentence whose
+  claims were all removed goes too.
+- The result, `narrative_checked.json`, has each paragraph's sentences with their claims and
+  `sources`, the ordered union of the claims' evidence (the paragraph's `Quelle:` line; T-16
+  numbers it). A lead without a supported sentence falls back to its verified claims; the
+  key insight falls back to the `R` sentences. A `verified` block records the hash of
+  `narrative.json` the check ran on.
+- Fixed on the way: the verifier read "8% zu" as the plain number 8 (a `%` followed by a
+  space or full stop was missed), so a percentage could match any 8 in the source.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

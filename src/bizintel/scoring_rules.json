@@ -274,5 +274,32 @@
     "stale_after_days": 270,
     "stale_cap": "MITTEL"
   },
-  "single_voice_cap": "MITTEL"
+  "single_voice_cap": "MITTEL",
+  "points": {
+    "priority": {
+      "HOCH": 300,
+      "MITTEL": 200,
+      "TIEF": 100
+    },
+    "location": {
+      "region": 30,
+      "remote": 30,
+      "home": 10,
+      "unknown": 5,
+      "none": 5,
+      "abroad": 0
+    },
+    "per_focus_hit": 4,
+    "max_focus_hits": 5,
+    "window_horizon_days": 180,
+    "window_max": 30
+  },
+  "leads": {
+    "count": 5,
+    "priorities": [
+      "HOCH",
+      "MITTEL"
+    ],
+    "plan_b_last": true
+  }
 }

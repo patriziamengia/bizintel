@@ -134,9 +134,9 @@ _SCALES = {
 }
 _NUMBER = re.compile(
     r"(?<![\w.])(\d{1,3}(?:[’' ,.]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)"
-    r"(?:\s*(%|percent|prozent|pour\s?cent|"
+    r"(?:\s*(%|(?:percent|prozent|pour\s?cent|"
     + "|".join(sorted(_SCALES, key=len, reverse=True))
-    + r")\b\.?)?",
+    + r")\b)\.?)?",
     re.IGNORECASE,
 )
 
@@ -264,7 +264,7 @@ class ClaimResult(BaseModel):
 
     claim: str  # "G1.facts[0]" or "G1.job_implication"
     signal: str
-    kind: Literal["fact", "job_implication"]
+    kind: Literal["fact", "job_implication", "sentence"]
     text: str
     evidence: list[str]
     status: Status
@@ -291,12 +291,16 @@ def _date_ok(key: DateKey, haystack: list[DateKey]) -> bool:
 def check_claim(
     claim_id: str,
     signal_id: str,
-    kind: Literal["fact", "job_implication"],
+    kind: Literal["fact", "job_implication", "sentence"],
     text: str,
     cited: list[Evidence],
     known_words: set[str],
+    extra_text: str = "",
 ) -> ClaimResult:
-    sources_text = " \n ".join(f"{e.publisher}: {e.title}. {e.excerpt}" for e in cited)
+    """`extra_text`: verified claim texts a summary sentence may also draw on (T-14)."""
+    sources_text = " \n ".join(
+        [*(f"{e.publisher}: {e.title}. {e.excerpt}" for e in cited), extra_text]
+    )
     src_dates, src_rest = extract_dates(sources_text, years=False)
     for e in cited:
         if e.published_date is not None:

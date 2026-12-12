@@ -74,6 +74,21 @@ class RecencyRules(_Rules):
     stale_cap: Priority | None
 
 
+class PointsRules(_Rules):
+    priority: dict[Priority, int]
+    location: dict[Literal["region", "remote", "home", "unknown", "none", "abroad"], int]
+    per_focus_hit: int = Field(ge=0)
+    max_focus_hits: int = Field(ge=0)
+    window_horizon_days: int = Field(ge=1)
+    window_max: int = Field(ge=0)
+
+
+class LeadRules(_Rules):
+    count: int = Field(ge=1, le=10)
+    priorities: list[Priority]
+    plan_b_last: bool
+
+
 class ScoringRules(_Rules):
     version: Literal[1]
     window: WindowRules
@@ -82,6 +97,8 @@ class ScoringRules(_Rules):
     location: LocationRules
     recency: RecencyRules
     single_voice_cap: Priority | None
+    points: PointsRules
+    leads: LeadRules
 
 
 def load_rules(path: str | Path | None = None) -> ScoringRules:
@@ -264,7 +281,36 @@ def score_signal(
     if facts and all(f.get("single_voice") for f in facts):
         lower(rules.single_voice_cap, "facts rest on review sites only (single voice)")
 
-    return {"priority": str(level), "reasons": reasons, "focus_hits": hits}
+    location = _best_location(kinds) if places else "none"
+    return {
+        "priority": str(level),
+        "reasons": reasons,
+        "focus_hits": hits,
+        "location": location,
+        "points": points(level, location, len(hits), sig["window_days"], rules.points),
+    }
+
+
+_LOCATION_ORDER = ["region", "remote", "home", "unknown", "abroad"]
+
+
+def _best_location(kinds: set[str]) -> str:
+    return next(k for k in _LOCATION_ORDER if k in kinds)
+
+
+def points(
+    level: Priority, location: str, focus_hits: int, window: dict[str, int], rules: PointsRules
+) -> int:
+    """Rank within and across levels, for the Top 5 leads (T-14): level, then place, focus
+    and how soon the hiring window opens."""
+    horizon = rules.window_horizon_days
+    soon = (horizon - min(window["min_days"], horizon)) / horizon * rules.window_max
+    return round(
+        rules.priority[level]
+        + rules.location[location]
+        + min(focus_hits, rules.max_focus_hits) * rules.per_focus_hit
+        + soon
+    )
 
 
 def score_signals(

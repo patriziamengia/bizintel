@@ -285,3 +285,11 @@ def test_verify_needs_checked_signals(tmp_path, capsys, monkeypatch):
     write_json(path / "plan.json", {"tasks": [], "limits": {}, "window": {}})
     assert main(["verify", str(path)]) == EXIT_ERROR
     assert "check signals` first" in capsys.readouterr().out
+
+
+def test_percent_before_space_or_full_stop():
+    # T-14 found "8% zu" read as a plain 8: a percentage must only match a percentage
+    assert extract_numbers("um rund 8% zu konstanten Kursen.") == [("8%", (8.0, "pct"))]
+    assert extract_numbers("wuchs um 6%.") == [("6%", (6.0, "pct"))]
+    r = status("Roche grew 8% in 2026.", ev("Roche grew 6% in 2026, with 8 new sites."))
+    assert r.status == "fail"

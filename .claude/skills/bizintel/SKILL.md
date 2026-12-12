@@ -325,9 +325,54 @@ radius and not on the watchlist, and prints the key insight for the target regio
 in `region.json`). Tell the user the key insight and the Plan B employers in a few lines. Don't
 edit `region.json`.
 
+## Step 11: summary and narrative
+
+```bash
+uv run bizintel summary <run>
+```
+
+It computes the counters and the Top 5 leads (`LEAD` lines). Then write `<run>/narrative.json`
+in the report language (`language`: `de` or `en`, from the config):
+
+```json
+{"language": "de",
+ "claims": [{"id": "N1", "text": "Novartis meldete für Q3 2026 +4% Umsatz.",
+             "evidence": ["E40"]}],
+ "key_insight": [{"text": "Im Radius von 10 km um Zürich ...", "claims": ["R1", "S1"]}],
+ "leads": [{"lead": "G9", "sentences": [{"text": "ASPIRE (SAP S/4HANA): ...",
+                                         "claims": ["G9.facts[0]", "G9.job_implication"]}]}],
+ "industry_mood": [{"text": "...", "claims": ["G2.facts[0]", "N1"]}],
+ "trends": [{"title": "Muster über die Signale hinweg",
+             "sentences": [{"text": "...", "claims": ["G9.facts[0]", "G6.facts[0]"]}]}]}
+```
+
+- Write **only** from verified claims. Each sentence lists the claims it rests on:
+  `G9.facts[0]`, `G9.job_implication` (signals.json), `R1`… (key insight in region.json, in
+  the report language), `S1`… (sites), `P1`… (Plan B), `N1`… (context claims you add here).
+- `N` claims are for industry and market facts that are not part of a signal (e.g. a
+  competitor's results). Copy figures and names exactly from their evidence, as for facts.
+- `key_insight`: 2–4 sentences, mainly from `R`, `S` and `P` claims. `leads`: one entry for
+  each `LEAD` line, in that order (`plan_b` for the Plan B lead), 1–2 sentences each.
+  `industry_mood`: one paragraph of 3–6 sentences. `trends`: up to 4 titled paragraphs.
+- Don't write `Quelle:` lines; the toolbox builds them from the claims.
+
+```bash
+uv run bizintel check narrative <run>
+```
+
+- `ERROR` lines: fix `narrative.json` and check again.
+- `FAIL` lines: a figure, date or name is not in the cited claims or their sources. Fix the
+  sentence. If it still fails, run again with `--drop`.
+- `READ` lines: read each sentence against the claims it cites (shown in brackets) and write
+  `<run>/narrative_verdicts.json` like `verdicts.json` (`supported` / `not_supported` with a
+  reason), then check again. A summary sentence is supported when it says nothing the claims
+  don't.
+- `OK narrative`: tell the user in one line. A `NOTE lead … uses its verified claims` means the
+  report shows that lead's claims as its text.
+
 ## Next steps
 
-Steps 11 onwards (summary, report, email) are not built yet; they are added
-ticket by ticket (T-14 onwards in `BACKLOG.md`). After step 10, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified, ranked and scored signals and the region check are in place, give the run folder path, and say the remaining steps
+Steps 12 onwards (priority table, report, email) are not built yet; they are added
+ticket by ticket (T-15 onwards in `BACKLOG.md`). After step 11, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified, ranked and scored signals, the region check and the checked summary are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

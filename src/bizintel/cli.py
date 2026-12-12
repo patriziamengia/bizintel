@@ -43,6 +43,20 @@ from bizintel.job_ad import (
     now_date,
     target_region,
 )
+from bizintel.narrative import (
+    NARRATIVE_CHECKED_FILE,
+    NARRATIVE_FILE,
+    NARRATIVE_VERDICTS_FILE,
+    SUMMARY_FILE,
+    NarrativeIn,
+    build_checked,
+    check_items,
+    claim_table,
+    narrative_hash,
+    sentence_claims,
+    structure_problems,
+    summarize,
+)
 from bizintel.rank import rank_signals
 from bizintel.region import (
     REGION_FILE,
@@ -113,10 +127,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     ck = sub.add_parser("check", help="Validate a hand-over file in a run folder.")
     ck.add_argument(
-        "step", choices=["intent", "job-ad", "signals"], help="Which hand-over file to check."
+        "step",
+        choices=["intent", "job-ad", "signals", "narrative"],
+        help="Which hand-over file to check.",
     )
     ck.add_argument("run", help="Run folder path, as printed by new-run.")
     ck.add_argument("--answer", help="The user's answer to a clarification question (logged).")
+    ck.add_argument(
+        "--drop",
+        action="store_true",
+        help="narrative: remove sentences and claims that fail instead of stopping.",
+    )
 
     fa = sub.add_parser(
         "fetch-ad",
@@ -181,6 +202,9 @@ def build_parser() -> argparse.ArgumentParser:
         "region", help="Distances to the target region, Plan B employers, key insight."
     )
     rg.add_argument("run")
+
+    sm = sub.add_parser("summary", help="Counters and the Top 5 job opportunity leads.")
+    sm.add_argument("run")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -969,6 +993,137 @@ def cmd_region(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _scored(run: Path) -> dict | None:
+    path = run / SIGNALS_FILE
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not data.get("scored"):
+        print("ERROR signals are not scored; run `bizintel score` first")
+        return None
+    return data
+
+
+def _region(run: Path) -> dict | None:
+    path = run / REGION_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        rules = load_rules(load_config().scoring_rules)
+    except (RunError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    except (OSError, ValidationError, ValueError) as e:
+        print(f"ERROR the scoring rules cannot be used: {e}")
+        return EXIT_ERROR
+    data = _scored(run)
+    if data is None:
+        return EXIT_ERROR
+    region = _region(run)
+    if region is None:
+        print(f"NOTE no {REGION_FILE}: run `bizintel region` first for the Plan B lead")
+    summary = summarize(data["signals"], region, rules)
+    write_json(run / SUMMARY_FILE, summary)
+    c = summary["counters"]
+    log_event(run, "summary", "ok", leads=len(summary["leads"]), **c)
+    print(
+        f"OK summary: {c['HOCH']} HOCH, {c['MITTEL']} MITTEL, {c['TIEF']} TIEF, {c['total']} total"
+    )
+    for lead in summary["leads"]:
+        points = f" ({lead['points']} points)" if "points" in lead else ""
+        print(f"LEAD {lead['rank']}. {lead['lead']}: {lead['headline']}{points}")
+    print(f"  next: write {NARRATIVE_FILE}, then run `bizintel check narrative`")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
+def cmd_check_narrative(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        plan = load_plan(run)
+        evidence = load_evidence(run)
+    except (RunError, CollectError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    data = _scored(run)
+    if data is None:
+        return EXIT_ERROR
+    spath, npath = run / SUMMARY_FILE, run / NARRATIVE_FILE
+    if not spath.exists():
+        print("ERROR run `bizintel summary` first")
+        return EXIT_ERROR
+    if not npath.exists():
+        print(f"ERROR {NARRATIVE_FILE} is missing")
+        return EXIT_ERROR
+    raw = npath.read_text(encoding="utf-8")
+    try:
+        nar = NarrativeIn.model_validate_json(raw)
+    except ValidationError as e:
+        _print_validation("narrative", e)
+        log_event(run, "check-narrative", "invalid", problems=len(e.errors()))
+        return EXIT_ERROR
+    summary = json.loads(spath.read_text(encoding="utf-8"))
+    signals = data["signals"]
+    table = claim_table(nar, signals, _region(run))
+    problems = structure_problems(nar, table, summary, {e.id for e in evidence})
+    if problems:
+        for p in problems:
+            print(f"ERROR {p}")
+        log_event(run, "check-narrative", "invalid", problems=len(problems))
+        return EXIT_ERROR
+
+    results = check_items(nar, table, evidence, known_words_for(plan))
+    failed = [r for r in results if r.status == "fail"]
+    for r in failed:
+        print(f"FAIL {r.claim}: {'; '.join(r.reasons)}")
+    if failed and not args.drop:
+        log_event(run, "check-narrative", "invalid", problems=len(failed))
+        print("  fix these sentences (or run again with --drop to remove them)")
+        return EXIT_ERROR
+
+    verdicts: list[Verdict] = []
+    vpath = run / NARRATIVE_VERDICTS_FILE
+    if vpath.exists():
+        if vpath.stat().st_mtime < npath.stat().st_mtime:
+            print(f"NOTE {NARRATIVE_VERDICTS_FILE} is older than {NARRATIVE_FILE}; not used")
+        else:
+            try:
+                verdicts = TypeAdapter(list[Verdict]).validate_json(vpath.read_text("utf-8"))
+            except ValidationError as e:
+                _print_validation("narrative_verdicts", e)
+                return EXIT_ERROR
+    doc, removed, missing = build_checked(
+        nar, table, results, verdicts, summary, signals, narrative_hash(raw), now_date()
+    )
+    if missing:
+        cites = sentence_claims(nar)
+        for r in results:
+            if r.claim in missing:
+                via = f" ({', '.join(cites[r.claim])})" if r.claim in cites else ""
+                print(f"READ {r.claim}{via} [{', '.join(r.evidence)}]: {r.text}")
+        log_event(run, "check-narrative", "pending", to_read=len(missing))
+        print(f"PENDING write {NARRATIVE_VERDICTS_FILE} for the READ items, then run again")
+        return EXIT_ERROR
+    for r in removed:
+        log_event(
+            run, "check-narrative", "removed", item=r["item"], reason=r["reason"], text=r["text"]
+        )
+        print(f"REMOVED {r['item']}: {r['reason']}")
+    write_json(run / NARRATIVE_CHECKED_FILE, doc)
+    n = sum(
+        len(b["sentences"])
+        for b in [doc["key_insight"], doc["industry_mood"], *doc["leads"], *doc["trends"]]
+    )
+    log_event(run, "check-narrative", "ok", sentences=n, removed=len(removed))
+    print(f"OK narrative: {n} sentences, each with claims and sources; {len(removed)} removed")
+    for lead in doc["leads"]:
+        if lead["fallback"]:
+            print(f"NOTE lead {lead['lead']} uses its verified claims as text")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -980,11 +1135,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check":
         if args.step == "signals":
             return cmd_check_signals(args)
+        if args.step == "narrative":
+            return cmd_check_narrative(args)
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
     if args.command == "evidence":
         return cmd_evidence(args)
     if args.command == "verify":
         return cmd_verify(args)
+    if args.command == "summary":
+        return cmd_summary(args)
     if args.command == "region":
         return cmd_region(args)
     if args.command == "score":

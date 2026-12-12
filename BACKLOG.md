@@ -179,7 +179,9 @@ Geocode company sites and the target region; compute approximate distances. Prod
 
 #### T-14 · Executive summary, industry mood and trends
 Counters and Top 5 leads are computed by the toolbox. Key insight, Industry Mood and Branchentrends are written by the skill as claims in `narrative.json`, **only from verified claims and their sources**, each paragraph ending with its `Quelle:` line; `bizintel check narrative` validates it.
-**Acceptance:** Every sentence maps to at least one claim ID (check by test); the Top 5 leads are the five highest-scored opportunities.
+**Acceptance:**
+- [x] Every sentence maps to at least one claim ID (check by test: `test_every_sentence_maps_to_claims_with_sources`; `check narrative` refuses a sentence without claims or with unknown ids, and each paragraph's sources come from its claims)
+- [x] The Top 5 leads are the five highest-scored opportunities (`test_top_leads_are_the_highest_scored`). As in the sample, when there are Plan B employers in the radius the fifth place goes to a Plan B lead (`leads.plan_b_last` in `scoring_rules.json`; set it to `false` for five signals). For the reference case: ASPIRE, RDT, PathAI, Wilserdly, Plan B, as in the sample
 
 #### T-15 · Opportunity priority table
 Build the table rows (Priorität, Firma, Signal, Wahrscheinliche Rollen, Fenster, Aktion). Actions must be concrete (e.g. "filter careers site for 'ASPIRE' and 'location agnostic', apply this week").
