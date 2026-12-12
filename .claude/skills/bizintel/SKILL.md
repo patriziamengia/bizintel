@@ -115,9 +115,31 @@ Skip to the check (3.) if `job_ad_source` is `none`: there is no ad, and the che
      `uv run bizintel check job-ad <run> --answer '<their answer>'`.
    - Exit 1, `ERROR …`: fix `job_ad.json` and check again. If it still fails, show the errors.
 
+## Step 3: research plan
+
+1. Optional: if the job ad names something specific that the standard searches would miss (a
+   product, a programme, a site, a planning tool), write up to 5 extra searches to
+   `<run>/plan_extra.json`:
+   ```json
+   [{"scope": "products_expansion", "query": "Roche Kaiseraugst OMP rollout", "language": "en",
+     "purpose": "planning tool named in the ad"}]
+   ```
+   `scope` is one of `funding_ma_finance`, `leadership_hiring`, `products_expansion`,
+   `regulatory_market`, `industry`, `region`; `language` is `de`, `en` or `fr`. Skip this file
+   when there is no ad or nothing specific in it.
+2. Build the plan, giving the company's industry in one or two words ("Pharma", "Medtech",
+   "Chemicals", "Banking"):
+   ```bash
+   uv run bizintel plan <run> --sector '<industry>'
+   ```
+   - Exit 0, `OK plan: …`: tell the user in one line how many searches and page fetches are
+     planned, the time window and the languages. The toolbox builds the searches itself; don't
+     change `plan.json`.
+   - Exit 1, `ERROR …`: fix what it names (usually `plan_extra.json`) and run it again.
+
 ## Next steps
 
-Steps 3 onwards (research plan, evidence, signals, verification, report, email) are not built
-yet; they are added ticket by ticket (T-06 onwards in `BACKLOG.md`). After step 2, tell the user
-the request and the job ad are in place, give the run folder path, and say the remaining steps
+Steps 4 onwards (evidence, signals, verification, report, email) are not built yet; they are
+added ticket by ticket (T-07 onwards in `BACKLOG.md`). After step 3, tell the user the request,
+the job ad and the research plan are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

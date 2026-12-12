@@ -93,6 +93,25 @@ sections below are marked where this changed them. Code still using the API is r
   (exit 3) instead of choosing.
 - A fetched ad under 150 characters counts as not extracted; dates in the future are rejected.
 
+## Research plan (T-06)
+
+- `bizintel plan <run> [--sector X]` (`src/bizintel/research_plan.py`) builds `plan.json` by
+  rules from `intent.json`, `job_ad.json`, `target.json` and the config; the skill only adds the
+  sector and up to 5 searches of its own (`plan_extra.json`, marked `origin: skill`).
+- Six scopes are always covered: the four signal categories plus an industry scan and a region
+  scan. Function focus adds its own queries (S&OP/planning, operations, OpEx, finance, IT,
+  quality; any other focus gets one generic query). Subsidiaries and aliases from the watchlist
+  and the legal name in the ad get one query each (at most 3).
+- Languages: German and English always; French when the region is French-speaking or the request
+  or the ad is in French.
+- Window: 12 months on a first run; "since the last run" when an earlier run for the same company
+  has a rendered report (`render ok` in its run log, from T-17).
+- Limits: `max_searches_per_run` (40) and `max_fetches_per_run` (20, added now; T-24 enforces
+  both while collecting). The plan uses at most 80 % of each and keeps the rest for follow-ups;
+  if it has to cut, the best task of each scope is kept, then priority 1 before 2 and 3. Fetch
+  tasks name the page to find (newsroom, careers page for the region, kununu, investor
+  relations); the skill finds the URL.
+
 ## Evidence store
 
 - `src/bizintel/evidence.py`: `evidence.jsonl`, one dated record per source (`E1`, `E2`, …),

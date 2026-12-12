@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from bizintel import __version__
 from bizintel.config import ConfigError, load_config
@@ -29,6 +29,15 @@ from bizintel.job_ad import (
     target_region,
 )
 from bizintel.request_parser import JobAdSource, finalize_intent
+from bizintel.research_plan import (
+    EXTRA_FILE,
+    MAX_EXTRA,
+    PLAN_FILE,
+    ExtraTask,
+    PlanError,
+    build_plan,
+    previous_finished_run,
+)
 from bizintel.runs import (
     RunError,
     load_paste,
@@ -75,6 +84,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fa.add_argument("run", help="Run folder path.")
     fa.add_argument("--url", help="URL to fetch (default: the URL from intent.json).")
+
+    pl = sub.add_parser("plan", help="Build the research plan (plan.json) for a run.")
+    pl.add_argument("run", help="Run folder path.")
+    pl.add_argument("--sector", help='Industry of the company, e.g. "Pharma", "Medtech".')
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -304,6 +317,91 @@ def cmd_fetch_ad(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_plan(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        cfg = load_config()
+    except (RunError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    intent = _load_intent(run)
+    if intent is None:
+        return EXIT_ERROR
+    if not (run / TARGET_FILE).exists():
+        print("ERROR target.json is missing; run `bizintel check job-ad` first")
+        return EXIT_ERROR
+    target = json.loads((run / TARGET_FILE).read_text(encoding="utf-8"))
+    job_ad = (
+        json.loads((run / JOB_AD_FILE).read_text("utf-8")) if (run / JOB_AD_FILE).exists() else None
+    )
+
+    extras: list[ExtraTask] = []
+    extra_path = run / EXTRA_FILE
+    if extra_path.exists():
+        try:
+            raw = json.loads(extra_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            print(f"ERROR {EXTRA_FILE} is not valid JSON: {e.msg} (line {e.lineno})")
+            return EXIT_ERROR
+        if not isinstance(raw, list) or len(raw) > MAX_EXTRA:
+            print(f"ERROR {EXTRA_FILE} must be a list of at most {MAX_EXTRA} searches")
+            return EXIT_ERROR
+        try:
+            extras = TypeAdapter(list[ExtraTask]).validate_python(raw)
+        except ValidationError as e:
+            _print_validation("plan_extra", e)
+            return EXIT_ERROR
+
+    company = intent.get("company") or ""
+    names: list[str] = []
+    for name in (company, (job_ad or {}).get("company")):
+        watch = cfg.find_watch(name) if name else None
+        if watch:
+            names = watch.names()
+            break
+    previous = previous_finished_run(run, company) if company else None
+    try:
+        plan = build_plan(
+            intent=intent,
+            job_ad=job_ad,
+            target=target,
+            names=names,
+            sector=args.sector,
+            limits={"searches": cfg.max_searches_per_run, "fetches": cfg.max_fetches_per_run},
+            today=now_date(),
+            previous_run=previous,
+            extras=extras,
+        )
+    except PlanError as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    write_json(run / PLAN_FILE, plan)
+    planned = plan["planned"]
+    log_event(
+        run,
+        "plan",
+        "ok",
+        searches=planned["searches"],
+        fetches=planned["fetches"],
+        window=plan["window"]["kind"],
+        extras=len(extras),
+        dropped=plan["dropped"],
+    )
+    scopes = sorted({t["scope"] for t in plan["tasks"]})
+    w = plan["window"]
+    print(
+        f"OK plan: {planned['searches']} searches, {planned['fetches']} page fetches "
+        f"(limits {plan['limits']['searches']}/{plan['limits']['fetches']}; the rest is reserve)"
+    )
+    print(f"  window: {w['since']} to {w['until']} ({w['kind'].replace('_', ' ')})")
+    print(f"  languages: {', '.join(plan['languages'])}; names: {', '.join(plan['names'])}")
+    print(f"  covers: {', '.join(scopes)}")
+    if plan["dropped"]:
+        print(f"  {plan['dropped']} lower-priority searches left out to stay within the limit")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -314,6 +412,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_new_run(args)
     if args.command == "check":
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
+    if args.command == "plan":
+        return cmd_plan(args)
     if args.command == "fetch-ad":
         return cmd_fetch_ad(args)
     print(f"'{args.command}' is not implemented yet.", file=sys.stderr)

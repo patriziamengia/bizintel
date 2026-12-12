@@ -121,7 +121,11 @@ A request with only a company name has no job ad; the research then starts from 
 
 #### T-06 · Research plan builder
 From intent + job ad + config, build a list of search tasks across the four signal categories plus an industry scan and a regional scan (sample: about 30 searches + 3 page fetches). Include company subsidiaries, the 12-month window (or "since last run"), local-language queries (DE/EN/FR as relevant) and function-specific queries (e.g. S&OP: supply chain transformation, ERP/IBP rollouts, plant investments, network changes).
-**Acceptance:** The plan is a JSON file saved in the run folder; it stays within `max searches per run`; tests check that all four categories plus the industry and region scans are covered.
+*(changed 12.12.)* `bizintel plan <run> --sector <industry>` builds the plan by rules; the skill may add up to 5 searches from the job ad (`plan_extra.json`).
+**Acceptance:**
+- [x] The plan is a JSON file saved in the run folder (`plan.json`)
+- [x] It stays within `max searches per run` (and the new `max_fetches_per_run`), keeping 20 % in reserve for follow-ups
+- [x] Tests check that all four categories plus the industry and region scans are covered, also when the limit forces cuts
 
 #### T-07 · Evidence collector
 *(changed 12.12.)* The skill works through `plan.json` with Claude Code's web search and web fetch. For every useful result it calls `bizintel evidence add <run>` with URL, title, publisher, excerpt (quoted text, not a summary), publication date if seen, and the plan task id; the toolbox stamps the retrieval time, gives an evidence id, skips URLs already stored, and counts searches and fetches. The plan includes recent company news and Swiss commercial register (SHAB) entries; skip searches that would only find the same articles again. Failures are recorded with `bizintel evidence unreachable <run> <url> <reason>`.
@@ -200,7 +204,7 @@ One real run of `/bizintel do a background check for the Lonza Head S&OP and Ope
 **Acceptance:** Checklist passed; issues logged as new tickets.
 
 #### T-24 · Run limits *(changed 12.12.)*
-No API cost to track. The toolbox counts searches and page fetches per run (`max_searches_per_run`, default 40; `max_fetches_per_run`, default 20) and refuses more; the skill then moves on to extraction with what it has. Remove the token limits from config.
+No API cost to track. The toolbox counts searches and page fetches per run (`max_searches_per_run`, default 40; `max_fetches_per_run`, default 20, added to config in T-06) and refuses more; the skill then moves on to extraction with what it has. Remove the token limits from config.
 **Acceptance:** A run that hits the limit stops cleanly and still renders a partial report, marked as partial in Methodik.
 
 ---

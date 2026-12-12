@@ -22,6 +22,7 @@ def test_missing_config_writes_defaults(tmp_path):
     assert cfg.language == "en"
     assert cfg.model == DEFAULT_MODEL
     assert cfg.max_searches_per_run == 40
+    assert cfg.max_fetches_per_run == 20
     assert cfg.max_input_tokens_per_run == 2_000_000
     assert cfg.max_output_tokens_per_run == 200_000
     assert cfg.watchlist == []
