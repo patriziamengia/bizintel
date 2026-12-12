@@ -40,6 +40,21 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 - `RunMeta` holds the Methodik values; a follow-up run must carry the previous run date.
 - Unknown fields are rejected everywhere (`extra="forbid"`), so the model can't slip in extra text.
 
+## Configuration (T-03)
+
+`src/bizintel/config.py`. File: `./bizintel_config.json`, or the path in `BIZINTEL_CONFIG`.
+
+- Defaults when the file is missing: empty watchlist, region Zürich (47.3769, 8.5417) with
+  radius 10 km, no function focus, German, no issuer branding, `claude-sonnet-5-5`,
+  30 searches per run.
+- Fields may be left out; missing ones take the default. Unknown fields are an error, which
+  catches typos such as `radius` for `region.radius_km`.
+- An invalid file is never overwritten. The error lists the file and every bad field.
+- Writes are atomic (temp file, then rename), as UTF-8 with umlauts kept readable.
+- Watchlist entries have `company`, `subsidiaries` and `aliases`; a company can be on it only once.
+  `find_watch()` matches any of those names.
+- `version: 1` is stored so later format changes can be migrated.
+
 ## job portal / portal connector MCP (T-05a)
 
 - Client: official `mcp` Python SDK, Streamable HTTP. Read-only allow-list:

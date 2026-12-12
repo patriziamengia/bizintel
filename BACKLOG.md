@@ -76,7 +76,10 @@ Pydantic models:
 
 #### T-03 · Configuration and watchlist
 Load/save `bizintel_config.json`: watchlist (company + subsidiaries/aliases), target region (place name + lat/lon), radius km (default 10), function focus (list), language, issuer name/footer, model name, max searches per run.
-**Acceptance:** Missing config → sensible defaults are written; invalid config → clear error message; tests for round-trip.
+**Acceptance:**
+- [x] Missing config → sensible defaults are written
+- [x] Invalid config → clear error message (names the file and each bad field)
+- [x] Tests for round-trip
 
 ### Milestone B — Understanding the request
 

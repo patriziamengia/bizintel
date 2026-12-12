@@ -255,7 +255,12 @@ class ExecutiveSummary(_Model):
 
 class WatchlistEntry(_Model):
     company: NonEmptyStr
-    subsidiaries: list[str] = Field(default_factory=list)
+    subsidiaries: list[NonEmptyStr] = Field(default_factory=list)
+    aliases: list[NonEmptyStr] = Field(default_factory=list)  # e.g. "F. Hoffmann-La Roche", "ROG"
+
+    def names(self) -> list[str]:
+        """Company, subsidiaries and aliases, without duplicates; used for search queries."""
+        return list(dict.fromkeys([self.company, *self.subsidiaries, *self.aliases]))
 
 
 class Region(_Model):
