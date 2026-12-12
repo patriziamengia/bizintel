@@ -1,0 +1,38 @@
+# Architecture
+
+This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as tickets land.
+
+## Decisions
+
+| Area | Backlog proposal | Decision |
+|---|---|---|
+| Language | Python 3.12, `uv` | **Confirmed.** `requires-python = ">=3.12,<3.13"`, src layout, hatchling build. |
+| Lint/test | ruff + pytest + pre-commit | **Confirmed.** |
+| UI | FastAPI + one HTML page | **Confirmed.** Plain JS plus polling of `/runs/{id}/status`: simpler to test than SSE and enough for runs of a few minutes. Runs execute as background tasks (T-19). |
+| Research engine | Anthropic Messages API with server-side web search and web fetch | **Confirmed, with current tool versions:** `web_search_20260318` and `web_fetch_20260318`. These need Claude 4.6 or later. They return errors as result blocks with HTTP 200, not as exceptions, so the collector checks every result block (T-07). Web fetch only fetches URLs that already appear in the conversation, so fetches follow searches or a known URL. |
+| Models | Sonnet by default, Opus as option | **Confirmed:** default `claude-sonnet-5-5`, option `claude-opus-5-5`, set in config (T-03). Adaptive thinking; effort set explicitly per step (low for parsing, higher for extraction and verification). Server-side refusal fallbacks (`fallbacks: "default"`) enabled. |
+| Structured LLM output | "one LLM call returning JSON" | **Adjusted:** use structured outputs (`output_config.format` / `client.messages.parse()` with Pydantic models) for the request parser (T-04), signal extraction (T-09) and the LLM verifier check (T-10). Forced `tool_choice` is rejected by current models, and assistant prefill is gone, so neither is used. |
+| Citations | API citation metadata | Web search/fetch results carry `cited_text` and URL per citation. We keep our own evidence IDs; API citations are only one input to source dating (T-08) and the verifier (T-10). |
+| Pipeline | 9 steps, one module each | **Confirmed:** `request_parser → job_ad → research_plan → evidence → signals → verify → scoring → compose → render`, each a module under `src/bizintel/` with its own tests. LLM calls sit behind a small client interface so tests run with recorded fixtures and no network (T-22). |
+| Data model | `Claim` tied to `Source`; render only verified claims | **Confirmed** (T-02). The model never writes prose that goes straight into the report; composed text is assembled from claim IDs. |
+| Rendering | Jinja2 → WeasyPrint | **Confirmed.** WeasyPrint needs Pango installed on the system (README step 4). |
+| State | `bizintel_config.json` + `seen_signals` (SQLite or JSON) | **Confirmed, SQLite** (`seen_signals.db`, stdlib `sqlite3`) for the seen-signal store; the config stays JSON. Both are git-ignored. |
+| Report language | German default, English option | **Confirmed.** Swiss German conventions (`ss`, `TT.MM.JJJJ`, `'` as thousands separator). |
+| Issuer branding | "ISA / GAT" in the sample | Config value, no default branding in code (open question 2). |
+| Secrets | `ANTHROPIC_API_KEY` in `.env` | **Confirmed.** `.env` is git-ignored; `.env.example` is committed. MCP OAuth tokens go to the OS keychain via `keyring` (T-05a). |
+| Run output | — | `runs/<YYYY-MM-DD>_<company>/` holds `plan.json`, `evidence.jsonl`, `run_log.jsonl`, the HTML and the PDF. |
+
+## job portal / portal connector MCP (T-05a)
+
+- Client: official `mcp` Python SDK, Streamable HTTP. Read-only allow-list:
+  `list_opportunities`, `get_opportunity`, `get_company_signals`, `list_watches`. Everything else is
+  blocked in code.
+- **To verify in T-05a:** the backlog names `https://portal.example.com/mcp`, but the environment this
+  skeleton was built in only reaches `job.portal.me`. The URL is a config value (`PORTAL_MCP_URL`);
+  T-05a confirms the correct host and the auth method (OAuth vs. static token) and records it here.
+
+## Open items
+
+- Reference PDF is not yet in `docs/reference/` (needed for T-17 and T-22).
+- Open questions 2–5 of the backlog (branding, language, delivery, budget) are still unanswered;
+  current defaults: no branding, German, local only, budget set in config (T-24).
