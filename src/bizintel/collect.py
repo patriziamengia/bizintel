@@ -190,6 +190,9 @@ def add_items(
             continue
         data = item.model_dump(mode="json", exclude_none=True)
         data["scope"] = tasks[item.task_id]["scope"]
+        if item.published_date is not None:
+            data["published_date_seen"] = data["published_date"]
+            data["date_method"] = "seen"
         data["retrieved_at"] = today.isoformat()
         if item.source_type is SourceType.REVIEW_SITE:
             data["kind"] = "review"

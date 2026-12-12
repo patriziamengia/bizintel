@@ -131,6 +131,22 @@ sections below are marked where this changed them. Code still using the API is r
 - The toolbox cannot see the pages, so it cannot prove an excerpt is a real quote; the skill is
   told to copy, never summarise, and T-09 checks claims against the excerpts.
 
+## Source dates (T-08)
+
+- `bizintel dates <run> [--fetch] [--max 60]` (`src/bizintel/dates.py`) sets `published_date`
+  for every evidence record, first match wins: **metadata** (`article:published_time` and other
+  meta tags, JSON-LD `datePublished`; read with plain HTTP, not counted against the fetch limit,
+  timestamps turned into the Swiss calendar day) → **url** (`/2026/12/09/`, `…-2026-05-07`,
+  `20261103`, `/2026/11/`; query strings ignored) → **text** near the headline (`<time
+  datetime>`, `09.12.2026`, `9. Dezember 2026`, `December 9, 2026`, `9 décembre 2026`, or
+  month-year; menus and footers are skipped) → **seen** (the date the skill passed).
+- Precision is kept (day, month, year). Dates after the retrieval day are ignored. When the
+  page and the skill disagree by more than a day, the page wins and a note is kept.
+- Each record keeps `published_date_seen`, `date_method` and `date_note`, so a re-run without
+  network keeps dates found from the page earlier.
+- A source without a publication date is shown with its retrieval date: `abgerufen 12.12.2026`
+  (German) or `retrieved 12.12.2026` (English) (`evidence.to_source()` → `Source.date_label()`).
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

@@ -25,6 +25,8 @@ from bizintel.collect import (
 )
 from bizintel.collect import status as collect_status
 from bizintel.config import ConfigError, load_config
+from bizintel.dates import decide
+from bizintel.evidence import load_evidence, save_evidence
 from bizintel.job_ad import (
     JOB_AD_FILE,
     SOURCES_FILE,
@@ -120,6 +122,15 @@ def build_parser() -> argparse.ArgumentParser:
     eu.add_argument("--task")
     est = evs.add_parser("status", help="Searches and fetches used, evidence per scope.")
     est.add_argument("run")
+
+    dt = sub.add_parser("dates", help="Set the publication date of every evidence record.")
+    dt.add_argument("run")
+    dt.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Read each page with plain HTTP to find its date metadata (no API, not counted).",
+    )
+    dt.add_argument("--max", type=int, default=60, help="Most pages to read (default 60).")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -494,6 +505,66 @@ def _evidence_add(run: Path, file: str) -> int:
     return EXIT_OK
 
 
+def cmd_dates(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+    except RunError as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    try:
+        items = load_evidence(run)
+    except ValidationError as e:
+        _print_validation("evidence", e)
+        return EXIT_ERROR
+    if not items:
+        print("ERROR no evidence yet; collect it first (bizintel evidence add)")
+        return EXIT_ERROR
+
+    updated, methods, read, failed = [], {}, 0, []
+    for ev in items:
+        html = None
+        if args.fetch and ev.date_method != "metadata" and read < args.max:
+            read += 1
+            try:
+                _, html = fetch_html(ev.url, timeout=10)
+            except (OSError, ValueError) as e:
+                failed.append(ev.id)
+                log_event(run, "dates", "page-not-read", id=ev.id, url=ev.url, reason=str(e))
+        seen = ev.published_date_seen
+        if html is None and ev.date_method in ("metadata", "text"):
+            updated.append(ev)  # found earlier from the page; keep it
+            methods[ev.date_method] = methods.get(ev.date_method, 0) + 1
+            continue
+        found, method, note = decide(ev.url, html, seen, ev.retrieved_at)
+        updated.append(
+            ev.model_copy(
+                update={
+                    "published_date": found,
+                    "date_method": method,
+                    "date_note": note,
+                }
+            )
+        )
+        key = method or "none"
+        methods[key] = methods.get(key, 0) + 1
+
+    save_evidence(run, updated)
+    log_event(run, "dates", "ok", methods=methods, pages_read=read, not_read=len(failed))
+    order = ["metadata", "url", "text", "seen", "none"]
+    summary = ", ".join(f"{k} {methods[k]}" for k in order if k in methods)
+    print(f"OK dates: {len(updated)} sources ({summary})")
+    if args.fetch:
+        print(f"  pages read: {read - len(failed)}, could not read: {len(failed)}")
+    for ev in updated:
+        if ev.date_note:
+            print(f"NOTE {ev.id}: {ev.date_note}")
+    undated = [ev for ev in updated if ev.published_date is None]
+    for ev in undated:
+        print(f"  {ev.id} has no publication date; shown as retrieved {ev.retrieved_at:%d.%m.%Y}")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -506,6 +577,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
     if args.command == "evidence":
         return cmd_evidence(args)
+    if args.command == "dates":
+        return cmd_dates(args)
     if args.command == "plan":
         return cmd_plan(args)
     if args.command == "fetch-ad":

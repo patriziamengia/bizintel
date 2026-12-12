@@ -181,9 +181,21 @@ toolbox counts every search and page fetch; **record each one before you make it
 7. When done (or at the limit), run `uv run bizintel evidence status <run>` and tell the user
    in one line: searches and fetches used, evidence per scope, pages that could not be read.
 
+## Step 5: publication dates
+
+```bash
+uv run bizintel dates <run> --fetch
+```
+The toolbox reads each source page with a plain web request (no API, not counted against the
+fetch limit) and sets the publication date from, in this order: the page's date metadata, a date
+in the URL, a date near the headline, and last the date you gave in `evidence add`. Tell the user
+in one line how many sources have a date and how many will show only the retrieval date. Pass on
+`NOTE` lines (your date and the page's differ); don't change the dates yourself. If the toolbox
+can't reach the web (it says how many pages it could not read), the run still goes on.
+
 ## Next steps
 
-Steps 5 onwards (dates, signals, verification, report, email) are not built yet; they are
-added ticket by ticket (T-08 onwards in `BACKLOG.md`). After step 4, tell the user the request,
-the job ad, the research plan and the evidence are in place, give the run folder path, and say the remaining steps
+Steps 6 onwards (signals, verification, report, email) are not built yet; they are added
+ticket by ticket (T-09 onwards in `BACKLOG.md`). After step 5, tell the user the request, the
+job ad, the research plan and the dated evidence are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

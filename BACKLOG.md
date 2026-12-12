@@ -138,7 +138,10 @@ From intent + job ad + config, build a list of search tasks across the four sign
 
 #### T-08 · Source date extraction
 Determine `published_date` for each source in this order: structured metadata (`article:published_time`, JSON-LD `datePublished`, read by `bizintel` with a plain HTTP request, no API) → date in URL → date in text near the headline → the date Claude Code saw on the page. Keep the precision (day / month / year). Always set `retrieved_at`.
-**Acceptance:** Tests with fixture HTML for each method; a source with no publication date is rendered as `abgerufen TT.MM.JJJJ`.
+*(changed 12.12.)* Command: `bizintel dates <run> --fetch` (skill step 5).
+**Acceptance:**
+- [x] Tests with fixture HTML for each method (`tests/fixtures/dates/`: meta tag, JSON-LD, German and English dates near the headline, `<time>` tag, month only, no date) plus date patterns in URLs and the order between methods
+- [x] A source with no publication date is rendered as `abgerufen TT.MM.JJJJ` (`retrieved DD.MM.YYYY` in English reports)
 
 #### T-09 · Signal extraction (structured)
 *(changed 12.12.)* The skill turns evidence into signals and writes `signals.json`. The skill's instructions require: every fact sentence cites evidence ids; figures and dates are copied exactly; job implications are tied to the user's function focus and region; signals older than the window are dropped. `bizintel check signals` validates the file against the Pydantic schema and the evidence store.

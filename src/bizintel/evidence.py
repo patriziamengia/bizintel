@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from bizintel.models import PartialDate, SourceType
+from bizintel.models import PartialDate, Source, SourceType
 
 EVIDENCE_FILE = "evidence.jsonl"
 
@@ -34,6 +34,9 @@ class Evidence(BaseModel):
     language: str | None = None
     task_id: str | None = None
     scope: str | None = None  # plan scope of the task that found it
+    published_date_seen: PartialDate | None = None  # as Claude Code passed it (T-08 input)
+    date_method: Literal["metadata", "url", "text", "seen"] | None = None
+    date_note: str | None = None
     kind: Literal["news", "commercial_register", "page", "review"] = "page"
     important: bool = False
 
@@ -49,6 +52,30 @@ class Evidence(BaseModel):
                 f"published {self.published_date} is after retrieval {self.retrieved_at}"
             )
         return self
+
+
+def to_source(ev: Evidence, source_id: str) -> Source:
+    """The register entry for a piece of evidence (numbered later, in T-11)."""
+    return Source(
+        id=source_id,
+        publisher=ev.publisher,
+        source_type=ev.source_type,
+        title=ev.title,
+        url=ev.url,
+        published_date=ev.published_date,
+        retrieved_at=ev.retrieved_at,
+        language=ev.language or "en",
+    )
+
+
+def save_evidence(run: Path, items: list[Evidence]) -> None:
+    """Rewrite the whole store atomically (used by `bizintel dates`)."""
+    path = run / EVIDENCE_FILE
+    tmp = path.with_suffix(".jsonl.tmp")
+    tmp.write_text(
+        "".join(ev.model_dump_json(exclude_none=True) + "\n" for ev in items), encoding="utf-8"
+    )
+    tmp.replace(path)
 
 
 def normalize_url(url: str) -> str:
