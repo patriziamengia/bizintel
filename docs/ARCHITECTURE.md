@@ -33,6 +33,6 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 
 ## Open items
 
-- Reference PDF is not yet in `docs/reference/` (needed for T-17 and T-22).
+- Reference PDF is in `docs/reference/` (used by T-17 and T-22).
 - Open questions 2–5 of the backlog (branding, language, delivery, budget) are still unanswered;
   current defaults: no branding, German, local only, budget set in config (T-24).
