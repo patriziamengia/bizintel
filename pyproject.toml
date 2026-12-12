@@ -29,6 +29,7 @@ packages = ["src/bizintel"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["live: calls the real Claude API (needs ANTHROPIC_API_KEY, costs money)"]
 
 [tool.ruff]
 line-length = 100

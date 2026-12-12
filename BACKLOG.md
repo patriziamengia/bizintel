@@ -85,7 +85,10 @@ Load/save `bizintel_config.json`: watchlist (company + subsidiaries/aliases), ta
 
 #### T-04 · Request parser (free text → structured intent)
 Parse the entry-field text with one LLM call returning JSON: `company`, `role_title`, `function_focus` (e.g. "S&OP" → Supply Chain Planning / Operations; "IT Finance" → IT + Finance), `region`, `job_ad_source` (job portal | URL | pasted | none), `ad_reference`.
-**Acceptance:** Tests with at least 8 example inputs, including `do a background check for the job portal ad for Roche S&OP position`, a bare URL, a German-language request and a request with no role. Ambiguous fields come back as `null` plus a `clarification_question`; the UI shows that question instead of guessing.
+**Acceptance:**
+- [x] Tests with at least 8 example inputs (10), including `do a background check for the job portal ad for Roche S&OP position`, a bare URL, a German-language request and a request with no role. Offline with canned answers; the same examples run live with `uv run pytest -m live` when an API key is set (not yet run).
+- [x] Ambiguous fields come back as `null` plus a `clarification_question`
+- [ ] The UI shows that question instead of guessing (UI is built in T-19; checked there)
 
 #### T-05 · Job ad resolver (pluggable)
 Interface `JobAdProvider.resolve(intent) -> JobAd(title, company, location, text, url, posted_date, retrieved_at)` with three implementations:
