@@ -161,6 +161,28 @@ sections below are marked where this changed them. Code still using the API is r
   the job implication is unsourced or no fact is left) and logs each drop with its reason
   (`check-signals dropped`), then writes the cleaned `signals.json`.
 
+## Citation verifier (T-10)
+
+- `bizintel verify <run>` (`src/bizintel/verify.py`) checks every fact and job implication in
+  `signals.json` against the title, publisher and excerpt of the evidence it cites, and writes
+  `verification.json` (with a hash of the signals it checked):
+  - **figures and amounts**: each number in the claim must be in a cited excerpt; separators
+    (`1'000`, `1,000`, `1.000`), decimal commas and scale words (`1.45 billion` = `1,450
+    million` = `1,45 Mrd.`) are understood, percentages only match percentages;
+  - **dates**: at the claim's precision, in an excerpt or as a cited source's publication date;
+  - **names**: capitalised words other than common words, the company, region, sector and
+    function focus must be in the cited text (in German text only multi-word names and words
+    like `PathAI`, because German capitalises every noun).
+  - Result per claim: `fail` (a figure or date not found), `pass` (all found) or `read` (nothing
+    checkable, a name not found, or a job implication). Hiring windows in job implications
+    ("0–90 days") are not compared.
+- The skill reads every `read` claim against its excerpts and writes `verdicts.json`.
+- `bizintel verify <run> --apply` refuses if a `read` claim has no verdict or `signals.json`
+  changed since `verify`; otherwise it removes failed and unsupported claims (a signal goes when
+  its job implication fails or no fact is left), logs each removal with its reason and text, and
+  writes `signals.json` with a `verified` block (date, hash, counts). The renderer (T-17) must
+  refuse signals without a matching `verified` hash.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

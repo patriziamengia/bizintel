@@ -152,7 +152,10 @@ Determine `published_date` for each source in this order: structured metadata (`
 
 #### T-10 · Citation verifier (quality gate)
 For every claim, check that the cited source text actually supports it: numbers, dates, names and amounts must appear in (or be directly derivable from) the cited excerpt. `bizintel verify <run>` runs the deterministic checks (numbers/dates/names) and lists the claims that still need a reading check; the skill reads those against their excerpts and writes `verdicts.json` (supported / not supported + reason); `bizintel verify --apply` removes what fails. *(changed 12.12.)*
-**Acceptance:** A test fixture with a deliberately wrong figure gets caught; the run log lists every removed claim and the reason. **No unverified claim reaches the report.**
+**Acceptance:**
+- [x] A test fixture with a deliberately wrong figure gets caught (`tests/fixtures/signals/signals_verify.json`: USD 1.54 billion instead of 1.45; also a wrong date and an unsupported name)
+- [x] The run log lists every removed claim and the reason
+- [ ] **No unverified claim reaches the report.** Done so far: `verify --apply` refuses while any claim lacks a verdict or the signals changed after the check, and marks the verified signals with a hash. Still to do in T-17: the renderer refuses signals without a matching hash.
 
 #### T-11 · Source quality ranking and deduplication
 Apply the sample's source hierarchy: company press releases / ad hoc notices > trade media and business media > job portals and aggregators > review sites (flag as "Einzelstimme"). Merge duplicate stories (same event, several outlets) into one signal with the best sources first.
@@ -184,6 +187,7 @@ Number sources in order of first appearance (`[1]`, `[2]`, …). Format: `[n] Pu
 
 #### T-17 · HTML/PDF renderer matching the reference
 Jinja2 templates + WeasyPrint. Cover page, running header with page numbers, priority badges (HOCH/MITTEL/TIEF colour-coded), counters on the summary page, signal cards, priority table, Methodik, source register, back-cover issuer block. Swiss German conventions (`ss` not `ß`, dates `TT.MM.JJJJ`, thousands separator `'`).
+*(added 12.12., from T-10)* The renderer refuses `signals.json` without a `verified` block whose hash matches the signals.
 **Acceptance:** Render a fixture briefing built from the reference PDF's content and compare it with the sample page by page (visual check documented with screenshots in `docs/`). File name: `BizIntel_<Sector>_<Company>_<Focus>_<Region>_<YYYY-MM-DD>.pdf`.
 
 #### T-18 · Methodik section and run metadata

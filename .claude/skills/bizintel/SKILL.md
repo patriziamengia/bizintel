@@ -238,9 +238,35 @@ uv run bizintel check signals <run>
   second check the toolbox drops whatever is still invalid and prints `DROPPED …` lines; pass
   them on to the user in one line. Don't check a third time.
 
+## Step 7: verify every claim
+
+1. ```bash
+   uv run bizintel verify <run>
+   ```
+   It checks each fact and job implication against the excerpts it cites: figures, amounts,
+   dates and names must be there. `FAIL` lines are removed later; don't argue with them.
+   `READ <claim> [E…]: <text>` lines need your reading check.
+2. For **each** `READ` claim, open the cited excerpts in `<run>/evidence.jsonl` and decide:
+   does the excerpt say this (`supported`), or not (`not_supported`)? Judge only by the
+   excerpts, not by what you know. A job implication is `supported` when it follows reasonably
+   from the cited facts and invents no figures, dates or places. Write `<run>/verdicts.json`:
+   ```json
+   [{"claim": "G1.job_implication", "verdict": "supported",
+     "reason": "follows from the acquisition in E1/E2"},
+    {"claim": "G3.facts[0]", "verdict": "not_supported",
+     "reason": "E4 does not name the person leading the integration"}]
+   ```
+3. ```bash
+   uv run bizintel verify <run> --apply
+   ```
+   It removes failed and unsupported claims (and a signal with no fact or no job implication
+   left), logs each removal and marks the signals as verified. Tell the user in one line how
+   many claims were checked and removed. Don't edit `signals.json` afterwards; if you must,
+   run `check signals`, `verify` and `--apply` again.
+
 ## Next steps
 
-Steps 7 onwards (verification, scoring, report, email) are not built yet; they are added
-ticket by ticket (T-10 onwards in `BACKLOG.md`). After step 6, tell the user the request, the
-job ad, the research plan, the dated evidence and the signals are in place, give the run folder path, and say the remaining steps
+Steps 8 onwards (source ranking, scoring, report, email) are not built yet; they are added
+ticket by ticket (T-11 onwards in `BACKLOG.md`). After step 7, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified signals are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

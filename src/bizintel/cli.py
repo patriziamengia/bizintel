@@ -64,6 +64,16 @@ from bizintel.runs import (
     write_json,
 )
 from bizintel.signals import SIGNALS_FILE, check_signals, drop_invalid
+from bizintel.verify import (
+    VERDICTS_FILE,
+    VERIFICATION_FILE,
+    ClaimResult,
+    Verdict,
+    apply_verdicts,
+    known_words_for,
+    signals_hash,
+    verify_signals,
+)
 
 EXIT_OK, EXIT_ERROR, EXIT_QUESTION, EXIT_LIMIT = 0, 1, 3, 4
 
@@ -137,6 +147,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Read each page with plain HTTP to find its date metadata (no API, not counted).",
     )
     dt.add_argument("--max", type=int, default=60, help="Most pages to read (default 60).")
+
+    vf = sub.add_parser("verify", help="Check every claim against its cited excerpts.")
+    vf.add_argument("run")
+    vf.add_argument(
+        "--apply",
+        action="store_true",
+        help="Apply verdicts.json: remove failed and unsupported claims, mark as verified.",
+    )
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -628,6 +646,101 @@ def cmd_check_signals(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_verify(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        plan = load_plan(run)
+        evidence = load_evidence(run)
+    except (RunError, CollectError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    path = run / SIGNALS_FILE
+    checked = [e for e in read_log(run) if e["step"] == "check-signals" and e["status"] == "ok"]
+    if not path.exists() or not checked:
+        print("ERROR run `bizintel check signals` first")
+        return EXIT_ERROR
+    data = json.loads(path.read_text(encoding="utf-8"))
+    signals = data["signals"]
+    if args.apply:
+        return _verify_apply(run, data, signals)
+
+    results = verify_signals(signals, evidence, known_words_for(plan))
+    write_json(
+        run / VERIFICATION_FILE,
+        {
+            "signals_hash": signals_hash(signals),
+            "results": [r.model_dump() for r in results],
+        },
+    )
+    counts = {s: sum(r.status == s for r in results) for s in ("pass", "fail", "read")}
+    log_event(run, "verify", "checked", **counts)
+    print(
+        f"OK verify: {len(results)} claims: {counts['pass']} pass, {counts['fail']} fail, "
+        f"{counts['read']} to read"
+    )
+    for r in results:
+        if r.status == "fail":
+            print(f"FAIL {r.claim}: {'; '.join(r.reasons)}")
+    for r in results:
+        if r.status == "read":
+            print(f"READ {r.claim} [{', '.join(r.evidence)}]: {r.text}")
+    if counts["read"]:
+        print(f"  next: write {VERDICTS_FILE} for the READ claims, then run verify --apply")
+    else:
+        print("  next: run verify --apply")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
+def _verify_apply(run: Path, data: dict, signals: list[dict]) -> int:
+    vpath = run / VERIFICATION_FILE
+    if not vpath.exists():
+        print("ERROR run `bizintel verify` first")
+        return EXIT_ERROR
+    verification = json.loads(vpath.read_text(encoding="utf-8"))
+    if verification["signals_hash"] != signals_hash(signals):
+        print("ERROR signals.json changed after `bizintel verify`; run verify again")
+        return EXIT_ERROR
+    results = [ClaimResult.model_validate(r) for r in verification["results"]]
+    verdicts: list[Verdict] = []
+    dpath = run / VERDICTS_FILE
+    if dpath.exists():
+        try:
+            verdicts = TypeAdapter(list[Verdict]).validate_json(dpath.read_text("utf-8"))
+        except ValidationError as e:
+            _print_validation("verdicts", e)
+            return EXIT_ERROR
+    known = {r.claim for r in results}
+    unknown = [v.claim for v in verdicts if v.claim not in known]
+    if unknown:
+        print(f"ERROR verdicts for claims that don't exist: {', '.join(unknown)}")
+        return EXIT_ERROR
+    kept, removed, missing = apply_verdicts(signals, results, verdicts)
+    if missing:
+        print(f"ERROR no verdict yet for: {', '.join(missing)}")
+        return EXIT_ERROR
+    for r in removed:
+        log_event(run, "verify", "removed", claim=r["claim"], reason=r["reason"], text=r["text"])
+        print(f"REMOVED {r['claim']}: {r['reason']}")
+    write_json(
+        run / SIGNALS_FILE,
+        {
+            "verified": {
+                "date": now_date().isoformat(),
+                "hash": signals_hash(kept),
+                "claims_checked": len(results),
+                "claims_removed": len(removed),
+            },
+            "signals": kept,
+        },
+    )
+    n_claims = sum(len(s["facts"]) + 1 for s in kept)
+    log_event(run, "verify", "ok", signals=len(kept), claims=n_claims, removed=len(removed))
+    print(f"OK verified: {len(kept)} signals with {n_claims} claims; {len(removed)} removed")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -642,6 +755,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
     if args.command == "evidence":
         return cmd_evidence(args)
+    if args.command == "verify":
+        return cmd_verify(args)
     if args.command == "dates":
         return cmd_dates(args)
     if args.command == "plan":
