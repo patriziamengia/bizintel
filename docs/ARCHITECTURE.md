@@ -22,7 +22,7 @@ sections below are marked where this changed them. Code still using the API is r
 | State | `bizintel_config.json` + `seen_signals` (SQLite or JSON) | **Confirmed, SQLite** (`seen_signals.db`, stdlib `sqlite3`) for the seen-signal store; the config stays JSON. Both are git-ignored. |
 | Report language | German default, English option | **Changed (owner decision 12.12.2026): English by default**, German as an option per run or in config. Research queries still run in DE/EN/FR as relevant (T-06). Swiss conventions in both languages: dates `DD.MM.YYYY`, `'` as thousands separator; German text uses `ss`, not `ß`. |
 | Issuer branding | "ISA / GAT" in the sample | **No branding** (owner decision 12.12.2026). Issuer name and footer stay optional config values; empty by default, and the header/cover then omit them. |
-| Secrets | `ANTHROPIC_API_KEY` in `.env` | **Changed 12.12.:** no secrets needed. portal connector and Gmail come through the owner's Claude connectors. The recipient email address is kept only in the git-ignored config. |
+| Secrets | `ANTHROPIC_API_KEY` in `.env` | **Changed 12.12.:** no secrets needed. Gmail comes through the owner's Claude connector. The recipient email address is kept only in the git-ignored config. |
 | Run output | — | `runs/<YYYY-MM-DD>_<company>/` holds the hand-over files above, `plan.json`, `run_log.jsonl`, the HTML and the PDF. |
 
 ## Data model (T-02)
@@ -67,7 +67,7 @@ sections below are marked where this changed them. Code still using the API is r
   `request.json`, `pasted.txt` and `run_log.jsonl` (one JSON line per step; Methodik values are
   read from here).
 - `src/bizintel/request_parser.py`: `finalize_intent()` validates the skill's `intent.json` and
-  applies the rules decided in code: job-ad source (job portal mention > pasted text > URL > none),
+  applies the rules decided in code: job-ad source (pasted text > URL > none),
   the URL copied exactly from the request, and the clarification question when the company is
   unknown and no ad can name it (fallback text in DE/EN/FR).
 - Toolbox exit codes: 0 ok, 1 error or invalid file (each problem printed as `ERROR …`),
@@ -81,43 +81,25 @@ sections below are marked where this changed them. Code still using the API is r
   text from `pasted.txt`, never a retelling), a URL read with Claude Code's web fetch, or
   `bizintel fetch-ad <run>` as a plain-HTTP fallback (`src/bizintel/job_ad.py`: reads
   schema.org `JobPosting` JSON-LD first, else the visible page text without scripts, menus and
-  footers, and writes a draft). job portal comes in T-05a.
+  footers, and writes a draft). A request with only a company name has no ad.
 - `bizintel check job-ad <run>` validates the file and writes:
   - `sources.json`, the source register, with the ad as source `[0]` (type `job_portal`, its
-    posted date if the ad shows one, and always a retrieval date: today for a paste or URL, the
-    job portal capture date for job portal). Later steps append to it; a re-check replaces only `[0]`.
+    posted date if the ad shows one, and always a retrieval date: the day of the check). Later steps append to it; a re-check replaces only `[0]`.
   - `target.json`: the region for the report. The region named in the request wins, then the
-    location in the ad, then the config region (Basel). Coordinates come from the ad (job portal) or
-    the config; otherwise they stay empty for T-13.
+    location in the ad, then the config region (Basel). Coordinates come from the config when the
+    region is the config region; otherwise they stay empty for T-13.
 - Fills `company` / `role_title` in `intent.json` from the ad when the request didn't name them,
   and renames the run folder then. If the request names another company than the ad, it asks
   (exit 3) instead of choosing.
 - A fetched ad under 150 characters counts as not extracted; dates in the future are rejected.
 
-## job portal / portal connector connector (T-05a)
+## Evidence store
 
-- Changed 12.12.: no MCP client code; the skill uses the connector in the owner's Claude account.
-  `.claude/settings.json` allows only `list_opportunities`, `get_opportunity`,
-  `get_company_signals`, `list_watches` and denies the other 54 tools of the server (list kept in
-  `tests/fixtures/portal_connector_tools.txt`; a test fails if a listed tool has no decision).
-- **To check in T-23:** the tool names use the prefix `mcp__portal connector__`, as in this
-  cloud session. If the connector shows up under another name on the owner's computer, the
-  settings must list that name too. The skill's own instructions also forbid the write tools, as a
-  second safeguard.
-- The server address and sign-in are handled by the connector, so no URL or token is stored here.
-- Flow (skill step 2, built in T-05a): `list_opportunities` → `portal_candidates.json` →
-  `bizintel pick-portal` (role words must all appear in the title, other companies filtered out;
-  one match is taken, several or none give a numbered question, `--choice N` takes the answer) →
-  `get_opportunity` → `portal_opportunity.json` → `get_company_signals(refresh=true)` →
-  `portal_signals.json` → `bizintel import-portal`.
-- `src/bizintel/portal.py` reads only whitelisted fields. It writes `job_ad.json` (retrieval
-  date = `postingCapturedAt` as a Swiss calendar day; no publication date, job portal has none),
-  `portal.json` (posting link, company id, aliases, website, offline flag, commute, share line)
-  and seed evidence. Notes, contacts, salary, CV and folder fields are never copied (tested).
 - `src/bizintel/evidence.py`: `evidence.jsonl`, one dated record per source (`E1`, `E2`, …),
-  de-duplicated by URL. job portal news become `business_media`, SHAB entries the new source type
-  `commercial_register`, and the share line a `share` record dated with the run date and linked
-  to the job portal posting. T-07 adds `bizintel evidence add` on top of this.
+  de-duplicated by URL; a publication date after the retrieval date is rejected. Source type
+  `commercial_register` is for SHAB entries. T-07 adds `bizintel evidence add` on top of this.
+- `.claude/settings.json` allows only the toolbox commands; no connector tool is pre-allowed
+  (T-25 adds the Gmail send tool).
 
 ## Open items
 

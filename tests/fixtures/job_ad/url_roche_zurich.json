@@ -1,0 +1,42 @@
+{
+  "description": "Ad from a URL; the user named Zürich, so the request region wins over the ad's Basel.",
+  "request": "Roche S&OP, Zürich area: https://careers.roche.com/global/en/job/202611-0001",
+  "pasted": null,
+  "intent": {
+    "company": "Roche",
+    "role_title": "S&OP",
+    "function_focus": [
+      "Supply Chain Planning",
+      "Operations"
+    ],
+    "region": "Zürich",
+    "job_ad_source": "url",
+    "ad_reference": "https://careers.roche.com/global/en/job/202611-0001",
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "job_ad": {
+    "source": "url",
+    "title": "Head of S&OP Business Operations",
+    "company": "F. Hoffmann-La Roche AG",
+    "location": "Basel",
+    "text": "Head S&OP Integrated Biologics (80-100%)\n\nIn this role you lead the monthly sales and operations planning cycle for the Integrated Biologics business. You align demand, supply and finance plans across sites, run the executive S&OP review and drive the roll-out of integrated business planning.\n\nYour profile: 10+ years in supply chain planning in pharma or biotech, experience with SAP IBP, fluent English, German is an asset.",
+    "url": "https://careers.roche.com/global/en/job/202611-0001",
+    "publisher": "Roche Careers",
+    "posted_date": "2026-11-20",
+    "retrieved_at": "2026-12-01",
+    "language": "en"
+  },
+  "expect": {
+    "publisher": "Roche Careers",
+    "region": "Zürich",
+    "region_origin": "request",
+    "retrieved_at": "2026-12-01",
+    "published_date": {
+      "year": 2026,
+      "month": 11,
+      "day": 20
+    },
+    "url": "https://careers.roche.com/global/en/job/202611-0001"
+  }
+}

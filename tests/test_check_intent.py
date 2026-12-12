@@ -37,7 +37,7 @@ def run_path_from(out: str) -> Path:
 def test_ten_examples_present():
     names = {p.stem for p in FIXTURES}
     assert len(FIXTURES) >= 8
-    assert {"portal_roche_sop", "bare_url", "german", "no_role"} <= names
+    assert {"company_only_roche", "bare_url", "german", "no_role"} <= names
 
 
 @pytest.mark.parametrize("fixture", FIXTURES, ids=[p.stem for p in FIXTURES])

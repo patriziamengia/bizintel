@@ -1,11 +1,12 @@
 """Job ad resolver (T-05).
 
-The `/bizintel` skill gets the job ad and writes `job_ad.json`, from one of three places:
+The `/bizintel` skill gets the job ad and writes `job_ad.json`, from one of two places:
 
 * **pasted**: the text the user pasted. The toolbox always takes the text from `pasted.txt`, so
   the skill only fills in title, company, location and the posted date it reads in the ad;
-* **url**: Claude Code's web fetch, or `bizintel fetch-ad <run>` (plain HTTP, below);
-* **portal**: the portal connector connector, mapped by `bizintel import-portal` (T-05a).
+* **url**: Claude Code's web fetch, or `bizintel fetch-ad <run>` (plain HTTP, below).
+
+With only a company name there is no job ad; the check then just sets the region.
 
 `check_job_ad` validates the file, makes the ad source `[0]` of the source register
 (`sources.json`) with its retrieval date, and decides the target region:
@@ -35,7 +36,6 @@ MIN_FETCHED_TEXT = 150  # a fetched ad shorter than this was almost certainly no
 _PUBLISHER_DEFAULT = {
     JobAdSource.PASTED: "Job ad (pasted by the user)",
     JobAdSource.URL: "Job ad",
-    JobAdSource.PORTAL: "Job ad (job portal)",
 }
 
 
@@ -54,9 +54,6 @@ class JobAd(BaseModel):
     posted_date: PartialDate | None = None
     retrieved_at: date | None = None
     language: str = "en"
-    lat: float | None = Field(default=None, ge=-90, le=90)
-    lon: float | None = Field(default=None, ge=-180, le=180)
-    offline: bool = False
 
     @field_validator("location", "url", "publisher", "text", mode="before")
     @classmethod
@@ -76,7 +73,7 @@ class JobAd(BaseModel):
     @classmethod
     def _not_none(cls, v: JobAdSource) -> JobAdSource:
         if v is JobAdSource.NONE:
-            raise ValueError("a job ad file needs source pasted, url or portal")
+            raise ValueError("a job ad file needs source pasted or url")
         return v
 
 
@@ -151,7 +148,7 @@ def check_job_ad(
             problems.append("job_ad.source is 'pasted' but the run has no pasted ad")
         update["text"] = pasted_text  # always the user's paste, never a retelling
         update["retrieved_at"] = ad.retrieved_at or today
-    elif ad.source is JobAdSource.URL:
+    else:  # url
         if ad.url is None:
             ref = intent.get("ad_reference")
             if ref:
@@ -164,11 +161,6 @@ def check_job_ad(
                 f"(need at least {MIN_FETCHED_TEXT}). Try `bizintel fetch-ad` or ask for a paste."
             )
         update["retrieved_at"] = ad.retrieved_at or today
-    else:  # job portal: the capture date comes from the connector (postingCapturedAt)
-        if ad.retrieved_at is None:
-            problems.append("job_ad.retrieved_at is missing (job portal postingCapturedAt)")
-        if not ad.text or len(ad.text) < MIN_FETCHED_TEXT:
-            problems.append(f"job_ad.text is missing or shorter than {MIN_FETCHED_TEXT} characters")
 
     if ad.retrieved_at and ad.retrieved_at > today:
         problems.append(f"job_ad.retrieved_at {ad.retrieved_at} is in the future")
@@ -205,14 +197,11 @@ def target_region(
     config_coords = (config_region.get("lat"), config_region.get("lon"))
     named = intent.get("region")
     if named:
-        coords: tuple[float | None, float | None] = (None, None)
-        if ad is not None and ad.location and _place_key(ad.location).startswith(_place_key(named)):
-            coords = (ad.lat, ad.lon)
-        elif _place_key(named) == _place_key(config_region["name"]):
-            coords = config_coords
-        return _target(named, "request", coords, radius)
+        same = _place_key(named) == _place_key(config_region["name"])
+        return _target(named, "request", config_coords if same else (None, None), radius)
     if ad is not None and ad.location:
-        return _target(ad.location, "job_ad", (ad.lat, ad.lon), radius)
+        same = _place_key(ad.location) == _place_key(config_region["name"])
+        return _target(ad.location, "job_ad", config_coords if same else (None, None), radius)
     return _target(config_region["name"], "config", config_coords, radius)
 
 

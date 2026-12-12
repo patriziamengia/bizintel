@@ -1,4 +1,4 @@
-"""Evidence store (`evidence.jsonl`), started in T-05a and completed in T-07.
+"""Evidence store (`evidence.jsonl`), used from T-06/T-07 on.
 
 One JSON line per piece of evidence: what a source says (a quoted excerpt, not a summary), where
 it is, and its dates. Later steps cite evidence ids; the source register is built from them.
@@ -31,8 +31,7 @@ class Evidence(BaseModel):
     retrieved_at: date
     language: str | None = None
     task_id: str | None = None
-    origin: Literal["portal", "web"] = "web"
-    kind: Literal["news", "commercial_register", "share", "page"] = "page"
+    kind: Literal["news", "commercial_register", "page"] = "page"
     important: bool = False
 
     @field_validator("language")

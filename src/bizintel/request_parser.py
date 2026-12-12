@@ -3,7 +3,7 @@
 Claude Code reads the request and writes `intent.json` (schema: `INTENT_SCHEMA`). This module
 validates it and applies the rules that are decided in code, not by the model:
 
-* where the job ad comes from (job portal mention > pasted text > URL in the request > none);
+* where the job ad comes from (pasted text > URL in the request > none);
 * the URL itself, copied exactly from the request;
 * whether a clarification question is needed. If the company can't be identified and no job ad
   can tell us, the run asks instead of guessing.
@@ -22,7 +22,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class JobAdSource(StrEnum):
-    PORTAL = "portal"
     URL = "url"
     PASTED = "pasted"
     NONE = "none"
@@ -78,7 +77,6 @@ INTENT_SCHEMA: dict[str, Any] = {
 }
 
 _URL_RE = re.compile(r"https?://[^\s<>\"')\]]+", re.IGNORECASE)
-_PORTAL_RE = re.compile(r"\bjob\s*-?\s*portal\b|\bportal_connector\b", re.IGNORECASE)
 
 
 def fallback_question(lang: str | None) -> str:
@@ -103,12 +101,7 @@ def _apply_rules(intent: Intent, request: str, pasted_text: str | None) -> Inten
     url = urls[0].rstrip(".,;:") if urls else None
     update: dict[str, Any] = {}
 
-    if _PORTAL_RE.search(request):
-        update["job_ad_source"] = JobAdSource.PORTAL
-        ref = intent.ad_reference if intent.job_ad_source is JobAdSource.PORTAL else None
-        fallback = " ".join(p for p in (intent.company, intent.role_title) if p)
-        update["ad_reference"] = ref or fallback or None
-    elif pasted_text:
+    if pasted_text:
         update["job_ad_source"] = JobAdSource.PASTED
         update["ad_reference"] = url
     elif url:

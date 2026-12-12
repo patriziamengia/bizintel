@@ -15,7 +15,6 @@ from pydantic import ValidationError
 
 from bizintel import __version__
 from bizintel.config import ConfigError, load_config
-from bizintel.evidence import add_evidence
 from bizintel.job_ad import (
     JOB_AD_FILE,
     SOURCES_FILE,
@@ -29,14 +28,6 @@ from bizintel.job_ad import (
     now_date,
     target_region,
 )
-from bizintel.portal import (
-    CANDIDATES_FILE,
-    OPPORTUNITY_FILE,
-    SIGNALS_FILE,
-    SUMMARY_FILE,
-    import_portal,
-    pick_posting,
-)
 from bizintel.request_parser import JobAdSource, finalize_intent
 from bizintel.runs import (
     RunError,
@@ -45,7 +36,6 @@ from bizintel.runs import (
     log_event,
     name_after_company,
     new_run,
-    read_log,
     require_run,
     write_json,
 )
@@ -66,7 +56,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", metavar="<command>")
 
     nr = sub.add_parser("new-run", help="Create a run folder for a request; prints its path.")
-    nr.add_argument("request", help='e.g. "background check for the job portal ad for Roche S&OP"')
+    nr.add_argument(
+        "request", help='e.g. "background check on Roche, S&OP role in Basel" or a job ad URL'
+    )
     nr.add_argument("--paste", metavar="FILE", help="File with a pasted job ad ('-' = stdin).")
     nr.add_argument("--lang", choices=["de", "en"], help="Report language (default: config).")
     nr.add_argument("--radius", type=int, help="Radius around the target region in km.")
@@ -83,18 +75,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fa.add_argument("run", help="Run folder path.")
     fa.add_argument("--url", help="URL to fetch (default: the URL from intent.json).")
-
-    pj = sub.add_parser(
-        "pick-portal", help="Choose the job portal posting from portal_candidates.json."
-    )
-    pj.add_argument("run", help="Run folder path.")
-    pj.add_argument("--choice", type=int, help="The number the user picked from the list.")
-
-    ij = sub.add_parser(
-        "import-portal",
-        help="Map the saved job portal answers into job_ad.json and seed evidence.",
-    )
-    ij.add_argument("run", help="Run folder path.")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -281,7 +261,6 @@ def cmd_check_job_ad(args: argparse.Namespace) -> int:
         company=ad.company,
         region=target["name"],
         region_origin=target["origin"],
-        offline=ad.offline,
     )
     print(f"OK job-ad: source [0] = {source.publisher}: {source.title} ({source.date_label()})")
     print(f"  retrieved: {ad.retrieved_at:%d.%m.%Y}")
@@ -290,8 +269,6 @@ def cmd_check_job_ad(args: argparse.Namespace) -> int:
     print(f"  region: {target['name']} ({target['origin']}, {target['radius_km']} km)")
     for field, value in filled.items():
         print(f"  intent.{field} taken from the ad: {value}")
-    if ad.offline:
-        print("WARNING the ad is offline; the cover will say so")
     print(f"RUN {run}")
     return EXIT_OK
 
@@ -327,107 +304,6 @@ def cmd_fetch_ad(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
-def _read_json(path: Path) -> object:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def cmd_pick_portal(args: argparse.Namespace) -> int:
-    try:
-        run = require_run(args.run)
-    except RunError as e:
-        print(f"ERROR {e}")
-        return EXIT_ERROR
-    intent = _load_intent(run)
-    if intent is None:
-        return EXIT_ERROR
-    path = run / CANDIDATES_FILE
-    if not path.exists():
-        print(f"ERROR {path} is missing; save the list_opportunities answer there first")
-        return EXIT_ERROR
-    try:
-        data = _read_json(path)
-        candidates = data if isinstance(data, list) else data.get("opportunities", [])
-        result = pick_posting(
-            candidates, intent.get("company"), intent.get("role_title"), args.choice
-        )
-    except (json.JSONDecodeError, ValidationError, AttributeError) as e:
-        print(f"ERROR {CANDIDATES_FILE} is not a list_opportunities answer: {e}")
-        return EXIT_ERROR
-    if result.error:
-        log_event(run, "pick-portal", "not-found", reason=result.error)
-        print(f"ERROR {result.error}. Ask the user for a pasted ad or the ad's URL.")
-        return EXIT_ERROR
-    if result.question:
-        log_event(run, "pick-portal", "question", options=len(result.choices))
-        print(f"QUESTION {result.question}")
-        print(f"RUN {run}")
-        return EXIT_QUESTION
-    chosen = result.chosen
-    assert chosen is not None
-    log_event(run, "pick-portal", "ok", opportunity_id=chosen.id, choice=args.choice)
-    print(f"OK posting {chosen.id}: {chosen.titel} ({chosen.ort or 'no location'})")
-    print(f"RUN {run}")
-    return EXIT_OK
-
-
-def cmd_import_portal(args: argparse.Namespace) -> int:
-    try:
-        run = require_run(args.run)
-    except RunError as e:
-        print(f"ERROR {e}")
-        return EXIT_ERROR
-    opp_path, sig_path = run / OPPORTUNITY_FILE, run / SIGNALS_FILE
-    if not opp_path.exists():
-        print(f"ERROR {opp_path} is missing; save the get_opportunity answer there first")
-        return EXIT_ERROR
-    try:
-        opportunity = _read_json(opp_path)
-        signals = _read_json(sig_path) if sig_path.exists() else None
-        job_ad, items, summary = import_portal(opportunity, signals, now_date())
-    except json.JSONDecodeError as e:
-        print(f"ERROR a saved job portal answer is not valid JSON: {e.msg} (line {e.lineno})")
-        return EXIT_ERROR
-    except ValidationError as e:
-        _print_validation("portal", e)
-        return EXIT_ERROR
-    picked = [e for e in read_log(run) if e["step"] == "pick-portal" and e["status"] == "ok"]
-    if picked and picked[-1]["opportunity_id"] != summary["opportunity_id"]:
-        print(
-            f"ERROR {OPPORTUNITY_FILE} is posting {summary['opportunity_id']}, "
-            f"but {picked[-1]['opportunity_id']} was picked; fetch the picked one"
-        )
-        return EXIT_ERROR
-    write_json(run / JOB_AD_FILE, job_ad)
-    write_json(run / SUMMARY_FILE, summary)
-    try:
-        added, skipped = add_evidence(run, items)
-    except ValidationError as e:
-        _print_validation("evidence", e)
-        return EXIT_ERROR
-    log_event(
-        run,
-        "import-portal",
-        "ok",
-        opportunity_id=summary["opportunity_id"],
-        evidence_added=len(added),
-        duplicates=skipped,
-        signals_file=signals is not None,
-    )
-    kinds = {}
-    for ev in added:
-        kinds[ev.kind] = kinds.get(ev.kind, 0) + 1
-    detail = ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in sorted(kinds.items()))
-    print(f"OK import-portal: job_ad.json written ({job_ad['title']}, {job_ad['company']})")
-    print(f"  seed evidence: {len(added)} added ({detail or 'none'}), {skipped} duplicates skipped")
-    if signals is None:
-        print("  note: no portal_signals.json, so no commercial register entries")
-    if summary["posting_offline"]:
-        print("WARNING the posting is offline according to job portal")
-    print("  next: bizintel check job-ad")
-    print(f"RUN {run}")
-    return EXIT_OK
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -440,10 +316,6 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_check_intent(args) if args.step == "intent" else cmd_check_job_ad(args)
     if args.command == "fetch-ad":
         return cmd_fetch_ad(args)
-    if args.command == "pick-portal":
-        return cmd_pick_portal(args)
-    if args.command == "import-portal":
-        return cmd_import_portal(args)
     print(f"'{args.command}' is not implemented yet.", file=sys.stderr)
     return 2
 

@@ -3,7 +3,8 @@
 A Claude Code skill for researching the company behind a job ad. Type, for example:
 
 ```
-/bizintel do a background check for the job portal ad for Roche S&OP position
+/bizintel background check on Roche, S&OP role in Basel
+/bizintel https://careers.example.com/job/12345
 ```
 
 Claude Code works out the company, role, function focus and region, researches the company on the
@@ -12,8 +13,8 @@ its sources and builds a **Business Intelligence Briefing** (PDF + HTML). Every 
 a numbered, dated source. No API key is needed: the research runs on your Claude plan.
 
 Status: early development. The build follows the tickets in [`BACKLOG.md`](BACKLOG.md); the design
-is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Today `/bizintel` does step 1 only:
-understanding the request and asking if the company is unclear.
+is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Today `/bizintel` does steps 1 and 2:
+understanding the request (asking if the company is unclear) and reading the job ad, if there is one.
 
 ## Setup
 
@@ -22,7 +23,7 @@ understanding the request and asking if the company is unclear.
 3. Clone this repo and `cd` into it.
 4. Install Python 3.12 and the dependencies: `uv sync`
 5. For PDF output (from T-17), install the WeasyPrint system libraries (Pango). On macOS: `brew install pango`. On Debian/Ubuntu: `sudo apt install libpango-1.0-0 libpangoft2-1.0-0`.
-6. For job portal ads and email delivery, connect the portal connector and Gmail connectors to your Claude account.
+6. For email delivery (T-25), connect the Gmail connector to your Claude account.
 7. Check that it works: `uv run pytest` and `uv run bizintel --help`.
 
 ## Usage
@@ -33,7 +34,7 @@ Start Claude Code in the repo folder (or open a Claude app session with this rep
 /bizintel <your request>
 ```
 
-You can paste a job ad text into the same message. Run folders are written to `runs/`.
+Give a company name (with role and place if you like) or a link to the job ad. You can also paste a job ad text into the same message. Run folders are written to `runs/`.
 
 ## Development
 
@@ -43,5 +44,4 @@ uv run ruff check .          # lint
 uv run ruff format .         # format
 ```
 
-`.claude/settings.json` lists the toolbox commands and connector tools Claude Code may use; every
-portal connector tool that changes data is blocked. Run outputs in `runs/` are git-ignored.
+`.claude/settings.json` lets Claude Code run the toolbox commands without asking. Run outputs in `runs/` are git-ignored.

@@ -23,13 +23,6 @@ def test_claimed_url_without_one_is_overruled():
     assert intent.job_ad_source is JobAdSource.NONE and intent.ad_reference is None
 
 
-def test_portal_detected_even_if_missed():
-    data = {"company": "Roche", "role_title": "S&OP", "job_ad_source": "none"}
-    intent = finalize_intent(data, "use my job portal posting for Roche S&OP", None)
-    assert intent.job_ad_source is JobAdSource.PORTAL
-    assert intent.ad_reference == "Roche S&OP"
-
-
 def test_paste_wins_over_url_but_keeps_it():
     intent = finalize_intent({"company": "Lonza"}, "Lonza https://lonza.com/jobs/1", "Head S&OP")
     assert intent.job_ad_source is JobAdSource.PASTED

@@ -44,7 +44,7 @@ def run_from(out: str) -> Path:
 
 
 def test_one_fixture_per_source_type():
-    assert {load(p)["job_ad"]["source"] for p in FIXTURES} == {"pasted", "url", "portal"}
+    assert {load(p)["job_ad"]["source"] for p in FIXTURES} == {"pasted", "url"}
 
 
 @pytest.mark.parametrize("path", FIXTURES, ids=lambda p: p.stem)
@@ -94,14 +94,14 @@ def test_ad_location_overrides_config_region(tmp_path, capsys):
     assert target["name"] == "Visp" and target["origin"] == "job_ad"
 
 
-def test_ad_coordinates_kept_when_request_names_same_place(tmp_path, capsys):
-    fx = load(FIXTURE_DIR / "portal_roche_sop.json")
+def test_config_coordinates_when_region_is_the_config_region(tmp_path, capsys):
+    fx = load(FIXTURE_DIR / "url_roche_zurich.json")
     fx["intent"]["region"] = "Basel"
     run = make_run(tmp_path, capsys, fx)
     write_json(run / "job_ad.json", fx["job_ad"])
     main(["check", "job-ad", str(run)])
     target = load(run_from(capsys.readouterr().out) / "target.json")
-    assert (target["lat"], target["lon"]) == (47.5596, 7.6064)
+    assert (target["lat"], target["lon"]) == (47.5596, 7.5886)  # Basel from the config
 
 
 def test_no_job_ad_uses_config_region(tmp_path, capsys):
@@ -148,7 +148,7 @@ def test_radius_from_request_is_used(tmp_path, capsys):
 
 
 def test_other_company_in_ad_asks_the_user(tmp_path, capsys):
-    fx = load(FIXTURE_DIR / "portal_roche_sop.json")
+    fx = load(FIXTURE_DIR / "url_roche_zurich.json")
     fx["job_ad"]["company"] = "Novartis AG"
     run = make_run(tmp_path, capsys, fx)
     write_json(run / "job_ad.json", fx["job_ad"])
@@ -162,9 +162,8 @@ def test_other_company_in_ad_asks_the_user(tmp_path, capsys):
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"source": "url"}, "but the request asked for 'portal'"),
-        ({"text": "Apply now"}, "shorter than 150"),
-        ({"retrieved_at": None}, "retrieved_at is missing"),
+        ({"source": "pasted"}, "but the request asked for 'url'"),
+        ({"text": "Apply now"}, "was not extracted"),
         ({"retrieved_at": "2027-01-05"}, "in the future"),
         ({"posted_date": "2027-02"}, "in the future"),
         ({"url": "ftp://example.com/ad"}, "must be an http(s) URL"),
@@ -173,7 +172,7 @@ def test_other_company_in_ad_asks_the_user(tmp_path, capsys):
     ],
 )
 def test_invalid_job_ad_is_rejected(change, message, tmp_path, capsys):
-    fx = load(FIXTURE_DIR / "portal_roche_sop.json")
+    fx = load(FIXTURE_DIR / "url_roche_zurich.json")
     run = make_run(tmp_path, capsys, fx)
     write_json(run / "job_ad.json", {**fx["job_ad"], **change})
     assert main(["check", "job-ad", str(run)]) == EXIT_ERROR
@@ -207,7 +206,7 @@ def test_open_intent_question_blocks_job_ad(tmp_path, capsys):
 
 
 def test_recheck_keeps_other_sources(tmp_path, capsys):
-    fx = load(FIXTURE_DIR / "portal_roche_sop.json")
+    fx = load(FIXTURE_DIR / "url_roche_zurich.json")
     run = make_run(tmp_path, capsys, fx)
     write_json(run / "job_ad.json", fx["job_ad"])
     other = {

@@ -1,0 +1,24 @@
+{
+  "request": "background check on Roche, S&OP role in Basel",
+  "pasted": null,
+  "intent_json": {
+    "company": "Roche",
+    "role_title": "S&OP",
+    "function_focus": [
+      "Supply Chain Planning",
+      "Operations"
+    ],
+    "region": "Basel",
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "request_language": "en",
+    "clarification_question": null
+  },
+  "expect": {
+    "company": "Roche",
+    "job_ad_source": "none",
+    "ad_reference": null,
+    "region": "Basel"
+  },
+  "needs_clarification": false
+}
