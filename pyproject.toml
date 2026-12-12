@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Local web app that turns a job-ad request into a sourced Business Intelligence Briefing (PDF + HTML)."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "pydantic>=2.8",
+]
 
 [project.scripts]
 bizintel = "bizintel.cli:main"

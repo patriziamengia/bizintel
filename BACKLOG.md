@@ -70,7 +70,9 @@ Pydantic models:
 - `Claim(id, text, source_ids[≥1], as_of_date, confidence)`
 - `Signal(id, category [funding_ma_finance|leadership_hiring|products_expansion|regulatory_market], priority [HOCH|MITTEL|TIEF], headline, facts: list[Claim], job_implication: Claim, window_days (min,max), locations[], company)`
 - `Trend`, `Opportunity` (table row), `Briefing` (all sections + metadata)
-**Acceptance:** Validation fails when a `Claim` has no source, or a `Source` has neither `published_date` nor `retrieved_at`. Unit tests cover both.
+**Acceptance:**
+- [x] Validation fails when a `Claim` has no source (unit tests)
+- [x] Validation fails when a `Source` has neither `published_date` nor `retrieved_at` (unit tests)
 
 #### T-03 · Configuration and watchlist
 Load/save `bizintel_config.json`: watchlist (company + subsidiaries/aliases), target region (place name + lat/lon), radius km (default 10), function focus (list), language, issuer name/footer, model name, max searches per run.

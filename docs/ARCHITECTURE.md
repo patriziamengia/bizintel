@@ -22,6 +22,24 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 | Secrets | `ANTHROPIC_API_KEY` in `.env` | **Confirmed.** `.env` is git-ignored; `.env.example` is committed. MCP OAuth tokens go to the OS keychain via `keyring` (T-05a). |
 | Run output | — | `runs/<YYYY-MM-DD>_<company>/` holds `plan.json`, `evidence.jsonl`, `run_log.jsonl`, the HTML and the PDF. |
 
+## Data model (T-02)
+
+`src/bizintel/models.py`. Notes on choices beyond the backlog text:
+
+- `Source.retrieved_at` is optional in the model, so that the rule "publication date **or**
+  retrieval date" is the only date check. The evidence collector always sets it (T-07/T-08).
+- `PartialDate` keeps the precision of a publication date (day / month / year) and formats it the
+  Swiss way: `22.10.2026`, `05.2026`, `2026`. Undated sources render as `abgerufen TT.MM.JJJJ`.
+- Source ids are internal strings (`S1`, …). The printed numbers `[n]` are assigned at render time
+  in order of first appearance (T-16).
+- `Briefing` checks that every claim cites a source in its list and every opportunity links to a
+  signal in it. So a briefing with a dangling citation can't even be built.
+- Summary paragraphs and trends are lists of `Claim`s, not free text, so every sentence has sources.
+- A signal has 1–3 fact claims plus one job-implication claim; `priority_reasons` stores why it got
+  its score (T-12).
+- `RunMeta` holds the Methodik values; a follow-up run must carry the previous run date.
+- Unknown fields are rejected everywhere (`extra="forbid"`), so the model can't slip in extra text.
+
 ## job portal / portal connector MCP (T-05a)
 
 - Client: official `mcp` Python SDK, Streamable HTTP. Read-only allow-list:
