@@ -19,13 +19,19 @@ def test_missing_config_writes_defaults(tmp_path):
     cfg = load_config(p)
     assert p.exists()
     assert cfg.radius_km == 10
-    assert cfg.language == "de"
+    assert cfg.language == "en"
     assert cfg.model == DEFAULT_MODEL
     assert cfg.max_searches_per_run == 30
     assert cfg.watchlist == []
     assert cfg.issuer.name is None  # no branding by default
-    on_disk = json.loads(p.read_text(encoding="utf-8"))
-    assert on_disk["region"]["name"] == "Zürich"  # written as UTF-8, not \u escapes
+    assert (cfg.region.name, cfg.region.lat, cfg.region.lon) == ("Basel", 47.5596, 7.5886)
+    assert json.loads(p.read_text(encoding="utf-8"))["region"]["name"] == "Basel"
+
+
+def test_umlauts_written_as_utf8(tmp_path):
+    p = tmp_path / "cfg.json"
+    save_config(Config(region=Region(name="Zürich")), p)
+    assert '"Zürich"' in p.read_text(encoding="utf-8")  # not \u00fc escapes
 
 
 def test_missing_config_in_new_folder(tmp_path):

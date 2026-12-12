@@ -174,7 +174,7 @@ class Source(_Model):
         """Review sites and forums are labelled as single voices ("Einzelstimme")."""
         return self.source_type is SourceType.REVIEW_SITE
 
-    def date_label(self, lang: str = "de") -> str:
+    def date_label(self, lang: str = "en") -> str:
         """`22.10.2026` if published, else `abgerufen 06.12.2026` / `retrieved 06.12.2026`."""
         if self.published_date is not None:
             return self.published_date.format_ch()
@@ -295,7 +295,7 @@ class Briefing(_Model):
     function_focus: list[NonEmptyStr] = Field(min_length=1)
     region: Region
     report_date: date
-    language: Literal["de", "en"] = "de"
+    language: Literal["de", "en"] = "en"
     issuer: str | None = None
     watchlist: list[WatchlistEntry] = Field(min_length=1)
     job_ad_offline_warning: str | None = None

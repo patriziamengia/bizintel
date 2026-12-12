@@ -43,10 +43,10 @@ class Config(BaseModel):
     version: Literal[1] = 1
     watchlist: list[WatchlistEntry] = Field(default_factory=list)
     region: Region = Field(
-        default_factory=lambda: Region(name="Zürich", lat=47.3769, lon=8.5417, radius_km=10)
+        default_factory=lambda: Region(name="Basel", lat=47.5596, lon=7.5886, radius_km=10)
     )
     function_focus: list[NonEmptyStr] = Field(default_factory=list)
-    language: Literal["de", "en"] = "de"
+    language: Literal["de", "en"] = "en"
     issuer: Issuer = Field(default_factory=Issuer)
     model: NonEmptyStr = DEFAULT_MODEL
     max_searches_per_run: int = Field(default=30, ge=1, le=200)

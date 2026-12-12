@@ -27,7 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--paste", metavar="FILE", help="Text file with the pasted job ad.")
     run.add_argument("--url", help="URL of the job ad.")
     run.add_argument("--radius", type=int, help="Radius around the target region in km.")
-    run.add_argument("--lang", choices=["de", "en"], help="Report language (default: de).")
+    run.add_argument(
+        "--lang", choices=["de", "en"], help="Report language (default: from config, en)."
+    )
 
     add = sub.add_parser("add", help="Add a company to the watchlist.")
     add.add_argument("company")

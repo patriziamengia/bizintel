@@ -109,8 +109,8 @@ def test_source_without_any_date_fails():
 
 def test_source_with_only_retrieval_date_ok():
     s = make_source(published_date=None, retrieved_at=TODAY)
-    assert s.date_label() == "abgerufen 06.12.2026"
-    assert s.date_label("en") == "retrieved 06.12.2026"
+    assert s.date_label("de") == "abgerufen 06.12.2026"
+    assert s.date_label() == "retrieved 06.12.2026"
 
 
 def test_source_with_only_publication_date_ok():

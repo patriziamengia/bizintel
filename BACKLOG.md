@@ -214,7 +214,7 @@ Track tokens and searches per run; show the estimated cost in the UI and the run
 ## 6. Open questions (answer before or during T-05)
 
 1. **job portal access (resolved: MCP server at `https://portal.example.com/mcp`).** T-05a determines on first connect whether sign-in is OAuth or a token. Later option, not in scope now: save the finished briefing back to the posting as a link or note, which would need a write tool and your OK each time.
-2. **Issuer branding:** Should the cover and footer keep "ISA / GAT" as in the sample, or use your own name / no branding?
-3. **Default language:** German reports always, or match the language of the job ad?
+2. **Issuer branding (resolved: no branding).** Issuer name and footer stay optional config values, empty by default.
+3. **Default language (resolved: English).** German stays available per run (`--lang de`) or in config. Default region: Basel.
 4. **Delivery:** Local only, or should finished PDFs also be emailed or saved to a folder automatically?
 5. **Model and budget:** Which Claude model and what maximum cost per run are acceptable?

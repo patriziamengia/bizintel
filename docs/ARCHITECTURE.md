@@ -17,8 +17,8 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 | Data model | `Claim` tied to `Source`; render only verified claims | **Confirmed** (T-02). The model never writes prose that goes straight into the report; composed text is assembled from claim IDs. |
 | Rendering | Jinja2 → WeasyPrint | **Confirmed.** WeasyPrint needs Pango installed on the system (README step 4). |
 | State | `bizintel_config.json` + `seen_signals` (SQLite or JSON) | **Confirmed, SQLite** (`seen_signals.db`, stdlib `sqlite3`) for the seen-signal store; the config stays JSON. Both are git-ignored. |
-| Report language | German default, English option | **Confirmed.** Swiss German conventions (`ss`, `TT.MM.JJJJ`, `'` as thousands separator). |
-| Issuer branding | "ISA / GAT" in the sample | Config value, no default branding in code (open question 2). |
+| Report language | German default, English option | **Changed (owner decision 12.12.2026): English by default**, German as an option per run or in config. Research queries still run in DE/EN/FR as relevant (T-06). Swiss conventions in both languages: dates `DD.MM.YYYY`, `'` as thousands separator; German text uses `ss`, not `ß`. |
+| Issuer branding | "ISA / GAT" in the sample | **No branding** (owner decision 12.12.2026). Issuer name and footer stay optional config values; empty by default, and the header/cover then omit them. |
 | Secrets | `ANTHROPIC_API_KEY` in `.env` | **Confirmed.** `.env` is git-ignored; `.env.example` is committed. MCP OAuth tokens go to the OS keychain via `keyring` (T-05a). |
 | Run output | — | `runs/<YYYY-MM-DD>_<company>/` holds `plan.json`, `evidence.jsonl`, `run_log.jsonl`, the HTML and the PDF. |
 
@@ -44,8 +44,8 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 
 `src/bizintel/config.py`. File: `./bizintel_config.json`, or the path in `BIZINTEL_CONFIG`.
 
-- Defaults when the file is missing: empty watchlist, region Zürich (47.3769, 8.5417) with
-  radius 10 km, no function focus, German, no issuer branding, `claude-sonnet-5-5`,
+- Defaults when the file is missing: empty watchlist, region Basel (47.5596, 7.5886) with
+  radius 10 km, no function focus, English, no issuer branding, `claude-sonnet-5-5`,
   30 searches per run.
 - Fields may be left out; missing ones take the default. Unknown fields are an error, which
   catches typos such as `radius` for `region.radius_km`.
@@ -67,5 +67,6 @@ This note confirms or adjusts BACKLOG.md Section 3 (T-01). It will be updated as
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).
-- Open questions 2–5 of the backlog (branding, language, delivery, budget) are still unanswered;
-  current defaults: no branding, German, local only, budget set in config (T-24).
+- Answered 12.12.2026: no branding; English reports; default region Basel.
+- Still open: delivery (question 4) and model/budget (question 5). Current assumption: local only,
+  `claude-sonnet-5-5`, budget set in config (T-24).
