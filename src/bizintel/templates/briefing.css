@@ -1,0 +1,92 @@
+/* BizIntel briefing, laid out like the sample in docs/reference (T-17). */
+
+@font-face { font-family: "Montserrat"; font-weight: 400; src: url("{{ fonts }}/Montserrat-Regular.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; src: url("{{ fonts }}/Montserrat-SemiBold.ttf"); }
+@font-face { font-family: "Montserrat"; font-weight: 700; src: url("{{ fonts }}/Montserrat-Bold.ttf"); }
+
+:root {
+  --text: #1a1a1a;
+  --muted: #555;
+  --mark: #f7f749;
+  --box: #fcfcda;
+  --grey: #f5f5f5;
+  --hoch: #2e7d32;
+  --mittel: #f9a825;
+  --tief: #1565c0;
+}
+
+@page {
+  size: A4;
+  margin: 22mm 26mm 24mm 26mm;
+  @bottom-left { content: string(header); font: 400 7pt "Montserrat", sans-serif; color: var(--muted);
+                 border-top: 0.25mm solid #ccc; vertical-align: top; padding-top: 1.5mm; width: 85%; }
+  @bottom-right { content: "{{ t.page }} " counter(page); font: 400 7pt "Montserrat", sans-serif;
+                  color: var(--muted); border-top: 0.25mm solid #ccc; vertical-align: top; padding-top: 1.5mm;
+                  width: 15%; text-align: right; }
+}
+/* no footer on the cover and back page */
+@page cover { @bottom-left { content: none; border: none; } @bottom-right { content: none; border: none; }
+ }
+
+html { font-family: "Montserrat", sans-serif; font-size: 9.5pt; line-height: 1.45; color: var(--text); }
+body { margin: 0; }
+.running { string-set: header content(); height: 0; overflow: hidden; visibility: hidden; }
+
+h1, h2, h3 { font-weight: 700; line-height: 1.2; }
+h2 { font-size: 17pt; margin: 0 0 4mm 0; break-after: avoid; }
+h2 span { background: var(--mark); padding: 0 1.5mm; box-decoration-break: clone; }
+h3 { font-size: 11pt; margin: 6mm 0 2.5mm 0; break-after: avoid; }
+p { margin: 0 0 2.5mm 0; }
+.quelle { font-size: 7.5pt; color: var(--muted); margin-top: 1mm; }
+.sub { color: var(--muted); margin: -2mm 0 5mm 0; }
+section { break-before: page; }
+
+/* cover */
+.cover { page: cover; height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+.cover h1 { font-size: 30pt; margin: 0 0 6mm 0; }
+.cover .bar { height: 5mm; width: 60mm; background: var(--mark); margin-bottom: 10mm; }
+.cover .company { font-size: 18pt; font-weight: 600; margin-bottom: 3mm; }
+.cover .focus { font-size: 11pt; margin-bottom: 14mm; }
+.cover .meta { font-size: 9pt; color: var(--muted); }
+.cover .meta p { margin: 0 0 1.5mm 0; }
+
+/* executive summary */
+.counters { display: flex; gap: 4mm; margin: 2mm 0 6mm 0; }
+.counter { flex: 1; background: var(--grey); border-top: 1.2mm solid var(--text); padding: 3mm;
+           text-align: center; }
+.counter .n { font-size: 20pt; font-weight: 700; line-height: 1.1; }
+.counter .l { font-size: 7.5pt; color: var(--text); }
+.counter.HOCH { border-color: var(--hoch); } .counter.HOCH .n { color: var(--hoch); }
+.counter.MITTEL { border-color: var(--mittel); } .counter.MITTEL .n { color: var(--mittel); }
+.counter.TIEF { border-color: var(--tief); } .counter.TIEF .n { color: var(--tief); }
+.insight { background: var(--box); padding: 4mm 5mm; margin: 0 0 6mm 0; }
+.insight .head { font-weight: 700; margin-bottom: 1.5mm; }
+ol.leads { padding-left: 5mm; margin: 0 0 5mm 0; }
+ol.leads li { margin-bottom: 2.5mm; }
+
+/* signal cards */
+.card { margin: 0 0 5mm 0; break-inside: avoid; }
+.card .title { font-weight: 700; margin-bottom: 1mm; }
+.badge { display: inline-block; color: #fff; font-size: 7pt; font-weight: 700; text-transform: uppercase;
+         padding: 0.4mm 0; width: 15mm; text-align: center; margin-right: 3mm; vertical-align: 1px; }
+.badge.HOCH { background: var(--hoch); }
+.badge.MITTEL { background: var(--mittel); }
+.badge.TIEF { background: var(--tief); }
+.voice { color: var(--muted); font-style: italic; }
+
+/* table */
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; margin-bottom: 3mm; }
+th { text-align: left; background: var(--mark); font-weight: 700; padding: 1.8mm; }
+td { padding: 1.8mm; vertical-align: top; border-bottom: 0.3mm solid #ddd; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: var(--grey); }
+.note { font-size: 8pt; background: var(--box); padding: 3mm; margin: 3mm 0; }
+
+/* sources */
+ol.register { list-style: none; padding: 0; font-size: 7.8pt; }
+ol.register li { margin-bottom: 1.6mm; break-inside: avoid; }
+.url { word-break: break-all; color: var(--tief); }
+
+/* back cover */
+.back { page: cover; break-before: page; height: 250mm; display: flex; flex-direction: column;
+        justify-content: flex-end; font-size: 9pt; color: var(--muted); }

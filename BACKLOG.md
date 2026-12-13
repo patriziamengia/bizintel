@@ -155,7 +155,7 @@ For every claim, check that the cited source text actually supports it: numbers,
 **Acceptance:**
 - [x] A test fixture with a deliberately wrong figure gets caught (`tests/fixtures/signals/signals_verify.json`: USD 1.54 billion instead of 1.45; also a wrong date and an unsupported name)
 - [x] The run log lists every removed claim and the reason
-- [ ] **No unverified claim reaches the report.** Done so far: `verify --apply` refuses while any claim lacks a verdict or the signals changed after the check, and marks the verified signals with a hash. Still to do in T-17: the renderer refuses signals without a matching hash.
+- [x] **No unverified claim reaches the report.** `verify --apply` refuses while any claim lacks a verdict or the signals changed after the check, and marks the verified signals with a hash; `bizintel render` refuses signals without a matching hash, unranked or unscored signals, a narrative changed after its check, and a stale register (T-17, `tests/test_render.py`).
 
 #### T-11 · Source quality ranking and deduplication
 Apply the sample's source hierarchy: company press releases / ad hoc notices > trade media and business media > job portals and aggregators > review sites (flag as "Einzelstimme"). Merge duplicate stories (same event, several outlets) into one signal with the best sources first.
@@ -202,7 +202,13 @@ Jinja2 templates + WeasyPrint. Cover page, running header with page numbers, pri
 *(added 12.12., from T-10)* The renderer refuses `signals.json` without a `verified` block whose hash matches the signals.
 *(added 12.12., from T-11)* Prints "Einzelstimme" / "single voice" next to claims with `single_voice: true`, numbers sources `[n]` in order of first citation, and requires the `ranked` block.
 *(added 13.12., from T-16)* Prints the `Quelle:` lines and the register from `register.json` as they are; numbers no sources itself.
-**Acceptance:** Render a fixture briefing built from the reference PDF's content and compare it with the sample page by page (visual check documented with screenshots in `docs/`). File name: `BizIntel_<Sector>_<Company>_<Focus>_<Region>_<YYYY-MM-DD>.pdf`.
+**Acceptance:**
+- [x] Render a fixture briefing built from the reference PDF's content and compare it with the sample page by page (visual check documented with screenshots in `docs/render/`; fixture: `tests/reference_run.py`)
+- [x] File name: `BizIntel_<Sector>_<Company>_<Focus>_<Region>_<YYYY-MM-DD>.pdf` (e.g. `BizIntel_Pharma_Roche_IT_Finance_Zuerich_2026-12-06.pdf`; umlauts transliterated, "und"/"and" dropped)
+- [x] Refuses unverified or changed signals, missing `ranked`/`scored`, a changed narrative and a stale register; writes nothing then
+- [x] "Einzelstimme" / "single voice" printed next to `single_voice` claims; `Quelle:` lines and register printed from `register.json` as they are
+- [x] Swiss conventions: no `ß` in German reports, dates `TT.MM.JJJJ`, thousands separator `'`
+- [x] Back-cover issuer block and footer prefix only when an issuer is configured
 
 #### T-18 · Methodik section and run metadata
 Auto-fill: scan date, number of searches and fetches, source hierarchy, unreachable sources, run type (first run / follow-up), approximate distances note, "researched with Claude Code".

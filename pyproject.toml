@@ -5,7 +5,9 @@ description = "Local web app that turns a job-ad request into a sourced Business
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "jinja2>=3.1.6",
     "pydantic>=2.8",
+    "weasyprint>=70.0",
 ]
 
 [project.scripts]
@@ -27,6 +29,7 @@ packages = ["src/bizintel"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-q"
 
 [tool.ruff]

@@ -13,8 +13,9 @@ its sources and builds a **Business Intelligence Briefing** (PDF + HTML). Every 
 a numbered, dated source. No API key is needed: the research runs on your Claude plan.
 
 Status: early development. The build follows the tickets in [`BACKLOG.md`](BACKLOG.md); the design
-is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Today `/bizintel` does steps 1 and 2:
-understanding the request (asking if the company is unclear) and reading the job ad, if there is one.
+is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Today `/bizintel` runs from the
+request to the rendered briefing (PDF + HTML in the run folder); the full Methodik (T-18) and
+email delivery (T-25) are still to come.
 
 ## Setup
 

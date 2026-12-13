@@ -15,7 +15,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter, ValidationError
 
-from bizintel import __version__
+from bizintel import __version__, render
 from bizintel.collect import (
     CollectError,
     LimitReached,
@@ -213,6 +213,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     rr = sub.add_parser("register", help="Number the sources and build the Quelle: lines.")
     rr.add_argument("run")
+
+    rd = sub.add_parser("render", help="Render the briefing as PDF and HTML.")
+    rd.add_argument("run")
+    rd.add_argument("--no-pdf", action="store_true", help="Write the HTML only.")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -1223,6 +1227,54 @@ def cmd_register(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_render(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        cfg = load_config()
+        inputs = render.load_inputs(run)
+        plan = json.loads((run / PLAN_FILE).read_text(encoding="utf-8"))
+        evidence = load_evidence(run)
+    except (RunError, ConfigError, CollectError, render.RenderError) as e:
+        print(f"ERROR {e}")
+        if isinstance(e, render.RenderError):
+            log_event(run, "render", "refused", reason=str(e))
+        return EXIT_ERROR
+    except FileNotFoundError:
+        print("ERROR plan.json is missing; run `bizintel plan` first")
+        return EXIT_ERROR
+    today = now_date()
+    lang = inputs["register"]["language"]
+    methodik = render.basic_methodik(
+        lang, plan.get("window") or {}, len(evidence), len(inputs["register"]["entries"])
+    )
+    context = render.build_context(
+        inputs, plan=plan, cfg=cfg.model_dump(mode="json"), today=today, methodik=methodik
+    )
+    region = (plan.get("region") or {}).get("name", "")
+    name = render.file_name(
+        plan.get("sector"), plan["company"], plan.get("function_focus") or [], region, today
+    )
+    html = render.render_html(context)
+    html_path = run / name.replace(".pdf", ".html")
+    html_path.write_text(html, encoding="utf-8")
+    print(f"OK html: {html_path.name}")
+    pdf_path = None
+    if not args.no_pdf:
+        pdf_path = run / name
+        render.write_pdf(html, pdf_path)
+        print(f"OK pdf: {pdf_path.name}")
+    log_event(
+        run,
+        "render",
+        "ok",
+        html=html_path.name,
+        pdf=pdf_path.name if pdf_path else None,
+        sources=len(inputs["register"]["entries"]),
+    )
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -1243,6 +1295,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_verify(args)
     if args.command == "register":
         return cmd_register(args)
+    if args.command == "render":
+        return cmd_render(args)
     if args.command == "table":
         return cmd_table(args)
     if args.command == "summary":

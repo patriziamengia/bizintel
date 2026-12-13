@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ t.title }} · {{ header }}</title>
+<style>
+{{ css }}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>{{ t.title }}</h1>
+  <div class="bar"></div>
+  <div class="company">{{ cover.sector_line }}</div>
+  <div class="focus">{{ cover.focus_line }}</div>
+  <div class="meta">
+    <p>{{ cover.date_line }}</p>
+    <p>{{ cover.watch_line }}</p>
+    <p>{{ cover.run_line }}</p>
+    {% if cover.issuer %}<p>{{ cover.issuer }}</p>{% endif %}
+  </div>
+</div>
+
+<section id="summary">
+  <div class="running">{{ header }}</div>
+  <h2><span>{{ t.summary }}</span></h2>
+  <div class="counters">
+    {% for c in counters %}
+    <div class="counter {{ c.key }}"><div class="n">{{ c.value }}</div><div class="l">{{ c.label }}</div></div>
+    {% endfor %}
+  </div>
+  {% if key_insight %}
+  <div class="insight">
+    <div class="head">{{ t.key_insight }}</div>
+    <p>{{ key_insight }}</p>
+    <div class="quelle">{{ key_quelle }}</div>
+  </div>
+  {% endif %}
+  {% if leads %}
+  <h3>{{ t.leads }}</h3>
+  <ol class="leads">
+    {% for lead in leads %}
+    <li>{{ lead.html }}<div class="quelle">{{ lead.quelle }}</div></li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if mood %}
+  <h3>{{ t.mood }}</h3>
+  <p>{{ mood }}</p>
+  <div class="quelle">{{ mood_quelle }}</div>
+  {% endif %}
+</section>
+
+<section id="signals">
+  <h2><span>{{ signals_title }}</span></h2>
+  <p class="sub">{{ signals_line }}</p>
+  {% for cat in categories %}
+  <h3>{{ cat.title }}</h3>
+  {% for card in cat.cards %}
+  <div class="card">
+    <div class="title"><span class="badge {{ card.priority }}">{{ card.priority }}</span>{{ card.headline }}</div>
+    <p>{{ card.facts }}</p>
+    <p><strong>{{ t.implication }}:</strong> {{ card.implication }}</p>
+    <div class="quelle">{{ card.quelle }}</div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
+
+{% if trends %}
+<section id="trends">
+  <h2><span>{{ t.trends }}</span></h2>
+  {% for tr in trends %}
+  <h3>{{ tr.title }}</h3>
+  <p>{{ tr.text }}</p>
+  <div class="quelle">{{ tr.quelle }}</div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if rows %}
+<section id="table">
+  <h2><span>{{ t.table }}</span></h2>
+  <table>
+    <thead><tr>{% for c in t.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><span class="badge {{ r.priority }}">{{ r.priority }}</span></td>
+      <td>{{ r.company }}</td>
+      <td>{{ r.label }}</td>
+      <td>{{ r.roles }}</td>
+      <td>{{ r.window }}</td>
+      <td>{{ r.action }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if plan_b_note %}<div class="note">{{ plan_b_note }}</div>{% endif %}
+  <div class="quelle">{{ table_quelle }}</div>
+</section>
+{% endif %}
+
+<section id="sources">
+  <h2><span>{{ t.methodik }}</span></h2>
+  {% for p in methodik %}<p>{{ p }}</p>{% endfor %}
+  <h3>{{ t.register }}</h3>
+  <ol class="register">
+    {% for e in register %}
+    <li><strong>{{ e.head }}:</strong> {{ e.text }}{% if e.url %} <span class="url">{{ e.url }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if issuer %}
+<div class="back">
+  {% if issuer.name %}<p><strong>{{ issuer.name }}</strong></p>{% endif %}
+  {% if issuer.footer %}<p>{{ issuer.footer }}</p>{% endif %}
+</div>
+{% endif %}
+
+</body>
+</html>

@@ -408,9 +408,19 @@ It numbers the cited sources in the order they appear in the report and builds e
 `Quelle:` line and the register. Nothing to write. An `ERROR … is cited but not in the evidence
 store` means a hand-over file was edited by hand; tell the user and stop.
 
+## Step 14: render the briefing
+
+```bash
+uv run bizintel render <run>
+```
+
+It builds the briefing as HTML and PDF in the run folder. Nothing to write. `ERROR` lines mean
+a hand-over file changed after its check (for example `signals.json changed after
+verification`): run the step the message names again, then render again. Never edit the HTML
+or PDF by hand. `OK pdf`: tell the user the file name.
+
 ## Next steps
 
-Steps 14 onwards (report, email) are not built yet; they are added
-ticket by ticket (T-17 onwards in `BACKLOG.md`). After step 13, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified, ranked and scored signals, the region check, the checked summary, the opportunity table and the source register are in place, give the run folder path, and say the remaining steps
-aren't available yet. Then stop.
+Steps 15 onwards (full Methodik, email) are not built yet; they are added ticket by ticket
+(T-18 onwards in `BACKLOG.md`). After step 14, give the user the paths of the PDF and HTML in
+the run folder and say the email step isn't available yet. Then stop.

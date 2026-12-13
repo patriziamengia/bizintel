@@ -1,0 +1,106 @@
+"""A complete run folder built from the sample briefing's content (T-17, used again by T-22).
+
+Every step runs through the real commands (`rank`, `score`, `region`, `summary`,
+`check narrative`, `table`, `register`), so the renderer sees exactly what a real run hands it.
+Evidence: the sample's register (`reference/`), with the region fixture's site pages for
+E23–E28 and the extra Novartis release E40 used by the narrative fixture.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from bizintel import cli
+from bizintel.cli import EXIT_OK, main
+from bizintel.runs import write_json
+from bizintel.verify import signals_hash
+
+FX = Path(__file__).parent / "fixtures"
+DAY = date(2026, 12, 6)
+ZURICH = {"name": "Zürich", "origin": "request", "lat": None, "lon": None, "radius_km": 10}
+VERDICTS = [
+    {"claim": "leads.G6[0]", "verdict": "supported", "reason": "facts and implication of G6"},
+    {"claim": "industry_mood[0]", "verdict": "supported", "reason": "growth plus savings"},
+    {"claim": "trends[0][0]", "verdict": "supported", "reason": "three programmes in the claims"},
+]
+WATCHLIST = [
+    {"company": "Roche", "subsidiaries": ["Genentech", "Foundation Medicine"]},
+    {"company": "Novartis"},
+]
+
+
+def _evidence() -> str:
+    region = (FX / "region" / "evidence.jsonl").read_text("utf-8").splitlines()
+    own = {json.loads(line)["id"] for line in region}
+    ref = [
+        line
+        for line in (FX / "reference" / "evidence.jsonl").read_text("utf-8").splitlines()
+        if json.loads(line)["id"] not in own
+    ]
+    extra = (FX / "narrative" / "evidence_extra.jsonl").read_text("utf-8").splitlines()
+    return "\n".join([*ref, *region, *extra]) + "\n"
+
+
+def _step(capsys, *argv: str) -> str:
+    code = main(list(argv))
+    out = capsys.readouterr().out
+    assert code == EXIT_OK, out
+    return out
+
+
+def build_reference_run(
+    base: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys,
+    *,
+    language: str = "de",
+    issuer: dict[str, Any] | None = None,
+    render: bool = False,
+) -> Path:
+    cfg: dict[str, Any] = {"language": language, "watchlist": WATCHLIST}
+    if issuer:
+        cfg["issuer"] = issuer
+    write_json(base / "cfg.json", cfg)
+    monkeypatch.setenv("BIZINTEL_CONFIG", str(base / "cfg.json"))
+    monkeypatch.setattr(cli, "now_date", lambda: DAY)
+    out = _step(capsys, "new-run", "Roche", "--runs-dir", str(base / "runs"))
+    run = Path(out.split("RUN ", 1)[1].strip())
+    write_json(
+        run / "plan.json",
+        {
+            "company": "Roche",
+            "names": ["Roche", "Genentech", "Foundation Medicine"],
+            "sector": "Pharma",
+            "function_focus": ["IT", "Finance"],
+            "region": ZURICH,
+            "window": {"kind": "first_run", "since": "2025-12-06", "until": "2026-12-06"},
+        },
+    )
+    (run / "evidence.jsonl").write_text(_evidence(), encoding="utf-8")
+    shutil.copy(FX / "region" / "sites.json", run / "sites.json")
+    doc = json.loads((FX / "scoring" / "reference_signals.json").read_text("utf-8"))
+    signals = [{k: v for k, v in s.items() if k != "expected"} for s in doc["signals"]]
+    write_json(
+        run / "signals.json",
+        {"verified": {"date": DAY.isoformat(), "hash": signals_hash(signals)}, "signals": signals},
+    )
+    for step in ("rank", "score", "region", "summary"):
+        _step(capsys, step, str(run))
+    shutil.copy(FX / "narrative" / "narrative.json", run / "narrative.json")
+    write_json(run / "narrative_verdicts.json", VERDICTS)
+    later = (run / "narrative.json").stat().st_mtime + 1
+    os.utime(run / "narrative_verdicts.json", (later, later))
+    _step(capsys, "check", "narrative", str(run))
+    shutil.copy(FX / "table" / "table.json", run / "table.json")
+    _step(capsys, "table", str(run))
+    _step(capsys, "register", str(run))
+    if render:
+        _step(capsys, "render", str(run))
+    return run

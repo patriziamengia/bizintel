@@ -324,6 +324,30 @@ sections below are marked where this changed them. Code still using the API is r
 - `tests/fixtures/reference/evidence.jsonl`: the sample's 32 register entries as evidence
   (`E<n>` = `[n]`), for T-17 and T-22.
 
+## Renderer (T-17)
+
+- `bizintel render <run> [--no-pdf]` (`src/bizintel/render.py`) writes
+  `BizIntel_<Sector>_<Company>_<Focus>_<Region>_<YYYY-MM-DD>.html` and `.pdf` into the run
+  folder and logs `render ok` (which makes the run count as a finished earlier run for the next
+  plan's "since last run" window).
+- Inputs: `signals.json`, `narrative_checked.json`, `table_checked.json`, `register.json`,
+  `region.json` (Plan B note), `plan.json` (company, sector, focus, region, window) and the
+  config (watchlist, issuer). The renderer invents no text and numbers no sources.
+- Guards (`load_inputs`): the `verified` hash must match the signals, `ranked` and `scored`
+  must be there, `narrative_checked.json` must carry the hash of the current `narrative.json`,
+  and the register's `Quelle:` numbers must match the blocks rebuilt from the current files.
+  Otherwise `ERROR`, a `render refused` log entry, and no output.
+- Templates: `templates/briefing.html.j2` and `templates/briefing.css` (Jinja2, autoescaped),
+  rendered with WeasyPrint. Montserrat (SIL Open Font License, `templates/fonts/OFL.txt`) is
+  bundled, so the PDF looks the same on every machine. The HTML has the styles inline.
+- Layout as the sample: cover; Executive Summary (counters, key insight, Top 5 leads, Industry
+  Mood); signals by category with HOCH/MITTEL/TIEF badges; trends; opportunity table with the
+  Plan B note; Methodik and register; footer with the running header and "Seite n" / "Page n".
+  Back page and "<issuer> ·" footer prefix only with `issuer` in the config.
+- Swiss conventions: `ß` → `ss` in German reports, dates `TT.MM.JJJJ`, thousands `15'000`.
+- `tests/reference_run.py` builds a full run from the sample's content through the real
+  commands; `docs/render/` holds the page-by-page comparison with the sample.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).
