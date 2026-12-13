@@ -229,7 +229,11 @@ Finish `.claude/skills/bizintel/SKILL.md` so one command runs the whole pipeline
 
 #### T-20 · Follow-up runs and seen signals
 Store reported signal/source fingerprints in `seen_signals`. A follow-up run for the same company reports only new signals and says so on the cover. Command `bizintel add <Company>` (also offered by the skill at the end of a run) adds a company to the watchlist, as suggested in the sample.
-**Acceptance:** Running twice on the same fixture evidence produces 0 new signals on the second run.
+**Acceptance:**
+- [x] Running twice on the same fixture evidence produces 0 new signals on the second run (`tests/test_seen.py`: the Lonza end-to-end run, then a second run with the same evidence and signals: `SEEN G1`…`G4`, `OK signals: 0`, the later steps are skipped and nothing is rendered)
+- [x] `seen_signals.db` (SQLite, next to the config, git-ignored) stores each rendered run's signal fingerprints (company, category, event date, fact sources) and cited source URLs; a later run for the same company leaves out a signal with a known fingerprint or whose fact sources were all reported before; a run is never filtered against itself
+- [x] The cover says so: "Folgelauf: nur neue Signale seit dem Lauf vom …; n bereits gemeldete Signale ausgelassen", and the Methodik counts them
+- [x] `bizintel add <Company> [--subsidiary …] [--alias …]` adds a company to the watchlist; the skill offers it at the end of a run
 
 #### T-21 · CLI
 *(changed 12.12.)* The CLI is the toolbox the skill calls: `new-run`, `check <step>`, `evidence add|unreachable`, `fetch-ad`, `verify`, `score`, `render`, `add <Company>`, `list-runs`, with `--radius 10` and `--lang de|en` on `new-run`. Each command prints short, plain results that the skill can act on.

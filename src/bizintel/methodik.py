@@ -108,6 +108,8 @@ def run_facts(
         ),
     }
     merged = sum(e.get("merged", 0) for e in log if e["step"] == "rank" and e["status"] == "ok")
+    checked = [e for e in log if e["step"] == "check-signals" and e["status"] == "ok"]
+    left_out = checked[-1].get("seen", 0) if checked else 0
     voices = sum(
         e.get("single_voice", 0) for e in log if e["step"] == "rank" and e["status"] == "ok"
     )
@@ -132,6 +134,7 @@ def run_facts(
         "window": {"since": window.get("since"), "until": window.get("until")},
         "removed": removed,
         "merged": merged,
+        "left_out": left_out,
         "single_voice": voices,
         "distances": any(s.get("distance_km") is not None for s in sites),
     }
@@ -243,6 +246,15 @@ def paragraphs(facts: dict[str, Any], lang: str) -> list[str]:
             f"Folgelauf: nur Signale seit dem letzten Lauf vom {since}."
             if de
             else f"Follow-up run: only signals since the previous run of {since}."
+        )
+    n = facts.get("left_out", 0)
+    if n:
+        out[-1] += (
+            f" {_number(n, 'Signal wurde', 'Signale wurden')} bereits in einem früheren Bericht "
+            "gemeldet und ausgelassen."
+            if de
+            else f" {_number(n, 'signal was', 'signals were')} already reported in an earlier "
+            "briefing and left out."
         )
 
     r = facts["removed"]

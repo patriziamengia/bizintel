@@ -78,8 +78,14 @@ def read_verdicts(out: str, prefix: str = "READ ") -> list[dict[str, str]]:
 @pytest.fixture
 def lonza(tmp_path, capsys, monkeypatch) -> Run:
     r = Run(capsys, monkeypatch, tmp_path)
+    run_through(r, upto="render")
+    return r
+
+
+def run_through(r: Run, upto: str = "render") -> Run:
+    """Run the skill's commands on the Lonza fixture, from `new-run` to `upto`."""
     pasted = (FX / "pasted.txt").read_text("utf-8")
-    runs = str(tmp_path / "runs")
+    runs = str(r.base / "runs")
     # Step 1: request
     r.cmd("new-run", REQUEST, "--runs-dir", runs, "--paste", "-", stdin=pasted)
     r.put("intent.json")
@@ -110,6 +116,8 @@ def lonza(tmp_path, capsys, monkeypatch) -> Run:
     # Step 6: signals
     r.put("signals.json")
     r.cmd("check", "signals", str(r.path))
+    if upto == "check-signals":
+        return r
     # Step 7: verify
     out = r.cmd("verify", str(r.path))
     r.put("verdicts.json", read_verdicts(out))

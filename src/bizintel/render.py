@@ -56,7 +56,11 @@ TEXT: dict[str, dict[str, Any]] = {
         "companies": ("Unternehmen", "Unternehmen"),
         "incl": "inkl.",
         "first_run": "Erster Lauf: alle Signale der letzten zwölf Monate gelten als neu",
-        "follow_up": "Folgelauf: nur Signale seit dem Lauf vom {date}",
+        "follow_up": "Folgelauf: nur neue Signale seit dem Lauf vom {date}",
+        "left_out": (
+            "; {n} bereits gemeldetes Signal ausgelassen",
+            "; {n} bereits gemeldete Signale ausgelassen",
+        ),
         "summary": "Executive Summary",
         "counter": {
             "HOCH": "HOCH · 0 bis 90 Tage",
@@ -102,7 +106,11 @@ TEXT: dict[str, dict[str, Any]] = {
         "companies": ("company", "companies"),
         "incl": "incl.",
         "first_run": "First run: all signals of the last twelve months count as new",
-        "follow_up": "Follow-up run: only signals since the run of {date}",
+        "follow_up": "Follow-up run: only new signals since the run of {date}",
+        "left_out": (
+            "; {n} signal reported before left out",
+            "; {n} signals reported before left out",
+        ),
         "summary": "Executive Summary",
         "counter": {
             "HOCH": "HOCH · 0 to 90 days",
@@ -263,6 +271,7 @@ def build_context(
     cfg: dict[str, Any],
     today: date,
     methodik: list[str] | None = None,
+    left_out: int = 0,
 ) -> dict[str, Any]:
     lang = inputs["register"].get("language") or cfg.get("language", "en")
     window = plan.get("window") or {}
@@ -352,6 +361,8 @@ def build_context(
         if first
         else t["follow_up"].format(date=format_date_ch(date.fromisoformat(window["since"])))
     )
+    if left_out:
+        run_line += t["left_out"][left_out > 1].format(n=left_out)
     issuer = cfg.get("issuer") or {}
     return {
         "lang": lang,

@@ -31,6 +31,11 @@ every file you hand over and builds the report. Run all toolbox commands from th
 
 ### Other requests
 
+- "Add X to the watchlist", `/bizintel add X`: run `uv run bizintel add 'X'` (add
+  `--subsidiary 'Y'` or `--alias 'Z'` if the user names them) and pass on its `OK` or `NOTE`
+  line. Watchlist companies are searched with all their names, and follow-up runs for a company
+  report only what is new since its last briefing.
+
 - "Show my runs", "list runs", "what did I check": run `uv run bizintel list-runs` and show its
   `ROW` lines. It also updates `runs/index.html` (an overview with links to every report).
 
@@ -251,7 +256,13 @@ Check it:
 ```bash
 uv run bizintel check signals <run>
 ```
-- Exit 0, `OK signals: …`: tell the user in one line how many signals per category.
+- `SEEN <id>: already reported on …` lines: an earlier briefing for this company already
+  reported that signal (same event, or the same sources). It is left out; don't write it again.
+- Exit 0, `OK signals: …`: tell the user in one line how many signals per category, and how
+  many were left out as already reported.
+- `NOTE no new signals`: every signal was reported before. Tell the user there is nothing new
+  since the last briefing (give its date from the `SEEN` lines), run step 15 and stop. There is
+  no report for this run.
 - Exit 1, `ERROR …` lines: fix **each** listed problem in `signals.json` (add the missing
   evidence id, remove an unsupported fact, drop an old event) and check once more. On that
   second check the toolbox drops whatever is still invalid and prints `DROPPED …` lines; pass
@@ -448,3 +459,5 @@ with a short message:
 - the counters (HOCH / MITTEL / TIEF) and the Top lead in one line,
 - the overview `runs/index.html`,
 - email: not set up yet (comes with T-25). Don't send anything.
+- if the run's company or a Plan B employer is not on the watchlist, offer to add it for later
+  runs: `/bizintel add <Company>` (the report's Plan B note names the command).

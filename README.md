@@ -40,6 +40,9 @@ Give a company name (with role and place if you like) or a link to the job ad. Y
 Each run ends with the briefing as PDF and HTML in its run folder. `uv run bizintel list-runs`
 lists past runs and writes `runs/index.html`, an overview with links to every report.
 `uv run bizintel status <run>` shows which steps of a run are done.
+A later run for the same company reports only signals that no earlier briefing reported
+(`seen_signals.db`, next to your config). `uv run bizintel add '<Company>'` puts a company on
+the watchlist.
 
 ## Development
 

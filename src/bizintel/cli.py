@@ -15,7 +15,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter, ValidationError
 
-from bizintel import __version__, pipeline, render
+from bizintel import __version__, pipeline, render, seen
 from bizintel.collect import (
     CollectError,
     LimitReached,
@@ -26,7 +26,7 @@ from bizintel.collect import (
     record_unreachable,
 )
 from bizintel.collect import status as collect_status
-from bizintel.config import ConfigError, load_config
+from bizintel.config import Config, ConfigError, load_config, save_config
 from bizintel.dates import decide
 from bizintel.evidence import load_evidence, save_evidence
 from bizintel.geo import resolve_target
@@ -45,6 +45,7 @@ from bizintel.job_ad import (
 )
 from bizintel.methodik import METHODIK_FILE, run_facts
 from bizintel.methodik import paragraphs as methodik_paragraphs
+from bizintel.models import WatchlistEntry, format_date_ch
 from bizintel.narrative import (
     NARRATIVE_CHECKED_FILE,
     NARRATIVE_FILE,
@@ -221,8 +222,14 @@ def build_parser() -> argparse.ArgumentParser:
     rd.add_argument("run")
     rd.add_argument("--no-pdf", action="store_true", help="Write the HTML only.")
 
-    add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
+    add = sub.add_parser("add", help="Add a company to the watchlist.")
     add.add_argument("company")
+    add.add_argument(
+        "--subsidiary", action="append", default=[], help="A subsidiary to search too (repeatable)."
+    )
+    add.add_argument(
+        "--alias", action="append", default=[], help="Another name of the company (repeatable)."
+    )
     st = sub.add_parser("status", help="Show which steps of a run are done and what is next.")
     st.add_argument("run")
 
@@ -679,6 +686,16 @@ def cmd_check_signals(args: argparse.Namespace) -> int:
 
     since = date.fromisoformat(plan["window"]["since"])
     signals, problems, broken = check_signals(data, {e.id for e in evidence}, since, now_date())
+    urls = {e.id: e.url for e in evidence}
+    seen_before = seen.already_reported(
+        plan["company"], [s.model_dump(mode="json") for s in signals], urls, run.name
+    )
+    if seen_before:  # reported in an earlier briefing: left out, whatever else is wrong with it
+        signals = [s for s in signals if s.id not in seen_before]
+        problems = [p for p in problems if p.signal.split(" ")[0] not in seen_before]
+        for sid, info in seen_before.items():
+            when = format_date_ch(date.fromisoformat(info["reported_on"]))
+            print(f"SEEN {sid}: already reported on {when} ({info['why']}, run {info['run']})")
     earlier = [
         e for e in read_log(run) if e["step"] == "check-signals" and e["status"] == "invalid"
     ]
@@ -705,11 +722,33 @@ def cmd_check_signals(args: argparse.Namespace) -> int:
     counts: dict[str, int] = {}
     for s in signals:
         counts[s.category.value] = counts.get(s.category.value, 0) + 1
-    log_event(run, "check-signals", "ok", signals=len(signals), dropped=len(dropped))
+    for sid, info in seen_before.items():
+        log_event(
+            run,
+            "check-signals",
+            "seen",
+            signal=sid,
+            reported_in=info["run"],
+            reported_on=info["reported_on"],
+            why=info["why"],
+        )
+    log_event(
+        run,
+        "check-signals",
+        "ok",
+        signals=len(signals),
+        dropped=len(dropped),
+        seen=len(seen_before),
+    )
     print(
         f"OK signals: {len(signals)} ({', '.join(f'{k} {v}' for k, v in counts.items()) or 'none'})"
     )
-    if not signals:
+    if not signals and seen_before:
+        print(
+            f"NOTE no new signals: all {len(seen_before)} were reported in an earlier briefing. "
+            "Nothing to report; the run ends here."
+        )
+    elif not signals:
         print("WARNING no signal left; the report will only have the job ad and context")
     print(f"RUN {run}")
     return EXIT_OK
@@ -1234,6 +1273,33 @@ def cmd_register(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_add(args: argparse.Namespace) -> int:
+    name = " ".join(args.company.split())
+    if not name:
+        print("ERROR give a company name")
+        return EXIT_ERROR
+    try:
+        cfg = load_config()
+        known = cfg.find_watch(name)
+        if known:
+            print(f"NOTE {name} is already on the watchlist (as {known.company})")
+            return EXIT_OK
+        entry = WatchlistEntry(company=name, subsidiaries=args.subsidiary, aliases=args.alias)
+        updated = cfg.model_copy(update={"watchlist": [*cfg.watchlist, entry]})
+        Config.model_validate(updated.model_dump())  # the same rules as a hand-edited file
+        path = save_config(updated)
+    except ConfigError as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    except ValidationError as e:
+        _print_validation("watchlist", e)
+        return EXIT_ERROR
+    extra = entry.names()[1:]
+    print(f"OK added {name} to the watchlist{' with ' + ', '.join(extra) if extra else ''}")
+    print(f"  watchlist: {', '.join(w.company for w in updated.watchlist)} ({path})")
+    return EXIT_OK
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     try:
         run = require_run(args.run)
@@ -1247,6 +1313,8 @@ def cmd_status(args: argparse.Namespace) -> int:
     nxt = pipeline.next_step(rows)
     if nxt:
         print(f"NEXT step {nxt['n']}: {nxt['key']} ({nxt['label']})")
+    elif pipeline.nothing_new(rows):
+        print("OK no new signals since the last briefing; the run ends without a report")
     else:
         print("OK all steps done")
     print(f"RUN {run}")
@@ -1272,7 +1340,13 @@ def cmd_list_runs(args: argparse.Namespace) -> int:
 def cmd_render(args: argparse.Namespace) -> int:
     try:
         run = require_run(args.run)
-        skipped = pipeline.problems_before(pipeline.audit(run), pipeline.RENDER)
+        rows = pipeline.audit(run)
+        if pipeline.nothing_new(rows):
+            raise render.RenderError(
+                "no new signals since the last briefing (all were reported before); "
+                "nothing to render"
+            )
+        skipped = pipeline.problems_before(rows, pipeline.RENDER)
         if skipped:
             raise render.RenderError(
                 "earlier steps are not done: " + "; ".join(skipped) + " (see `bizintel status`)"
@@ -1295,7 +1369,12 @@ def cmd_render(args: argparse.Namespace) -> int:
     methodik = methodik_paragraphs(facts, lang)
     write_json(run / METHODIK_FILE, {"language": lang, "facts": facts, "paragraphs": methodik})
     context = render.build_context(
-        inputs, plan=plan, cfg=cfg.model_dump(mode="json"), today=today, methodik=methodik
+        inputs,
+        plan=plan,
+        cfg=cfg.model_dump(mode="json"),
+        today=today,
+        methodik=methodik,
+        left_out=facts["left_out"],
     )
     region = (plan.get("region") or {}).get("name", "")
     name = render.file_name(
@@ -1318,6 +1397,17 @@ def cmd_render(args: argparse.Namespace) -> int:
         pdf=pdf_path.name if pdf_path else None,
         sources=len(inputs["register"]["entries"]),
     )
+    reported = [s for s in inputs["signals"]]
+    cited = [e["url"] for e in inputs["register"]["entries"] if e.get("url")]
+    n_sig, n_src = seen.record(
+        plan["company"],
+        run.name,
+        today.isoformat(),
+        reported,
+        cited,
+        {e.id: e.url for e in evidence},
+    )
+    print(f"OK seen: {n_sig} signals and {n_src} sources recorded for follow-up runs")
     index = pipeline.write_index(run.parent, datetime.now())
     print(f"OK overview: {index}")
     print(f"RUN {run}")
@@ -1362,6 +1452,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_plan(args)
     if args.command == "fetch-ad":
         return cmd_fetch_ad(args)
+    if args.command == "add":
+        return cmd_add(args)
     if args.command == "status":
         return cmd_status(args)
     if args.command == "list-runs":

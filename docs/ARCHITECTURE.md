@@ -378,6 +378,28 @@ sections below are marked where this changed them. Code still using the API is r
   (`tests/fixtures/e2e_lonza/`, synthetic data) and checks the audit, report, status and
   overview.
 
+## Follow-up runs and seen signals (T-20)
+
+- `src/bizintel/seen.py`: `seen_signals.db` (SQLite, stdlib `sqlite3`) next to the config
+  file, or at `BIZINTEL_SEEN_DB`. Two tables: `signals` (company key, fingerprint, run,
+  signal id, headline, event date, reported on) and `sources` (company key, normalised URL,
+  run, reported on). The company key ignores case, accents and legal suffixes
+  (`Lonza Group AG` = `Lonza`).
+- `bizintel render` records the run's signals and cited sources (`OK seen: …`). Recording is
+  idempotent.
+- `bizintel check signals` leaves out a signal when its fingerprint (company, category, event
+  date, the normalised URLs of its fact sources) was reported before, or when all its fact
+  sources were cited in an earlier briefing. It prints `SEEN` lines, logs each with the run
+  it was reported in, and logs the count in the `ok` entry. A run is never filtered against
+  itself.
+- If nothing new is left, the audit marks steps 7 to 14 `skipped`: `status` ends with
+  `OK no new signals …`, `render` refuses, `list-runs` shows "no new signals".
+- The plan's window starts at the last rendered run for the company (T-07); the seen filter
+  also catches events reported again inside the window, and a second run on the same day.
+- Cover and Methodik say how many signals were left out (from the run log).
+- `bizintel add` adds a watchlist entry with optional subsidiaries and aliases, through the
+  same validation as the config file.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

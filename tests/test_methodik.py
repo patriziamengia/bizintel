@@ -111,7 +111,7 @@ def test_follow_up_run(run, capsys):
     write_json(run / "plan.json", plan)
     text = render(run, capsys)["paragraphs"]
     assert text[2] == "Folgelauf: nur Signale seit dem letzten Lauf vom 29.11.2026."
-    assert "Folgelauf: nur Signale seit dem Lauf vom 29.11.2026" in html(run)  # cover line
+    assert "Folgelauf: nur neue Signale seit dem Lauf vom 29.11.2026" in html(run)  # cover line
 
 
 def test_no_distance_note_without_distances(run, capsys):

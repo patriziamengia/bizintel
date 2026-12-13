@@ -60,15 +60,23 @@ def _exists(run: Path, pattern: str) -> bool:
 
 
 def audit(run: Path) -> list[dict[str, Any]]:
-    """One row per step: key, label, n, state (done / missing / failed / stale), when, detail."""
+    """One row per step: key, label, n, state (done / missing / failed / stale / skipped),
+    when, detail. After a follow-up run's `check signals` left no new signal (all were reported
+    before), the later steps are `skipped`: the run ends without a report."""
     log = read_log(run)
     rows: list[dict[str, Any]] = []
     before: datetime | None = None  # time the previous step passed
     blocked = False
+    no_news = False
     for step in STEPS:
         entries = [e for e in log if e["step"] == step.key]
         passed = [e for e in entries if e["status"] in step.ok]
         row = {"n": step.n, "key": step.key, "label": step.label, "when": None, "detail": ""}
+        if no_news:
+            row["state"] = "skipped"
+            row["detail"] = "no new signals"
+            rows.append(row)
+            continue
         if blocked:
             row["state"] = "missing"
         elif not passed:
@@ -94,8 +102,15 @@ def audit(run: Path) -> list[dict[str, Any]]:
             blocked = True
         else:
             before = datetime.fromisoformat(row["when"])
+            if step.key == "check-signals":
+                last = passed[-1]
+                no_news = last.get("signals") == 0 and last.get("seen", 0) > 0
         rows.append(row)
     return rows
+
+
+def nothing_new(rows: list[dict[str, Any]]) -> bool:
+    return any(r["state"] == "skipped" for r in rows)
 
 
 def problems_before(rows: list[dict[str, Any]], index: int) -> list[str]:
@@ -109,7 +124,7 @@ def problems_before(rows: list[dict[str, Any]], index: int) -> list[str]:
 
 
 def next_step(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
-    return next((r for r in rows if r["state"] != "done"), None)
+    return next((r for r in rows if r["state"] not in ("done", "skipped")), None)
 
 
 # --------------------------------------------------------------------------- runs overview
@@ -135,7 +150,7 @@ def run_overview(run: Path) -> dict[str, Any]:
         None,
     )
     if nxt is None:
-        state = "rendered"
+        state = "no new signals" if nothing_new(rows) else "rendered"
     elif question and nxt["key"] == question["step"]:
         state = "waiting for an answer"
     else:
