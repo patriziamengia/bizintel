@@ -362,6 +362,22 @@ sections below are marked where this changed them. Code still using the API is r
 - The Methodik describes the run itself, not the company, so it has no `Quelle:` line (as in
   the sample).
 
+## Pipeline audit, status and runs overview (T-19)
+
+- `src/bizintel/pipeline.py` lists the 14 toolbox steps with their number in SKILL.md, the
+  file each must leave and the log statuses that count as passed. `audit(run)` marks each step
+  `done`, `missing`, `failed` (its latest log entry did not pass, e.g. a pending question) or
+  `stale` (it passed before the step before it, so an earlier step was run again after it).
+  Everything after the first step that is not done counts as missing.
+- `bizintel status <run>` prints the audit and `NEXT step n`; the skill uses it to resume and
+  as its last step. `bizintel render` refuses while any step before it is not done.
+- `bizintel list-runs [--runs-dir]` prints one `ROW` per run (company, role, state, report)
+  and writes `runs/index.html`, a table with links to each run's PDF and HTML; `render`
+  refreshes it too.
+- `tests/test_end_to_end.py` runs the whole skill command by command on the Lonza fixture
+  (`tests/fixtures/e2e_lonza/`, synthetic data) and checks the audit, report, status and
+  overview.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

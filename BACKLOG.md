@@ -221,7 +221,11 @@ Auto-fill: scan date, number of searches and fetches, source hierarchy, unreacha
 
 #### T-19 · Complete `/bizintel` skill *(changed 12.12., replaces the web UI)*
 Finish `.claude/skills/bizintel/SKILL.md` so one command runs the whole pipeline: clarification question in the chat when needed, a short progress line per step (step name + counts), and at the end the paths of the HTML and PDF plus the email status. `bizintel list-runs` shows past runs; `runs/index.html` links them.
-**Acceptance:** End-to-end run from Claude Code on the Lonza fixture with every check passing; the skill never skips a `bizintel check` step (each step's file exists and is marked valid in the run log).
+**Acceptance:**
+- [x] End-to-end run on the Lonza fixture with every check passing: `tests/test_end_to_end.py` runs every command of the skill in order, from `new-run` with the pasted Lonza ad to `render`, on synthetic research data (`tests/fixtures/e2e_lonza/`), and checks that all 14 toolbox steps are logged as done. The live run in a Claude Code session with real web research is T-23.
+- [x] The skill never skips a `bizintel check` step: `bizintel status` audits the run log (each step's file exists, its latest log entry passed, and it passed after the step before it); `render` refuses while any step is missing, failed or stale (tests: a removed `dates` entry, a re-run `region`)
+- [x] SKILL.md: one progress line per step (`Step n/15 · name: counts`), resume with `status`, step 15 ends with the PDF and HTML paths, the overview and the email status
+- [x] `bizintel list-runs` lists past runs (state, report); it and `render` write `runs/index.html` with links to every report
 
 #### T-20 · Follow-up runs and seen signals
 Store reported signal/source fingerprints in `seen_signals`. A follow-up run for the same company reports only new signals and says so on the cover. Command `bizintel add <Company>` (also offered by the skill at the end of a run) adds a company to the watchlist, as suggested in the sample.

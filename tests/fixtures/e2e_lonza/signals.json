@@ -1,0 +1,32 @@
+{"signals": [
+ {"id": "G1", "category": "products_expansion", "company": "Lonza",
+  "headline": "CHF 500 million biologics line in Visp",
+  "event_date": "2026-10-14", "locations": ["Visp"],
+  "facts": [
+   {"text": "Lonza will invest CHF 500 million in a new biologics production line in Visp (14.10.2026).", "evidence": ["E1"]},
+   {"text": "The line will create 300 jobs, including roles in supply chain planning and operations.", "evidence": ["E1"]}],
+  "job_implication": {"text": "Supply chain planning and operations roles in Visp open as the new line is built; 45 such positions are already advertised.", "evidence": ["E1", "E5"]},
+  "window_days": {"min_days": 0, "max_days": 90}},
+ {"id": "G2", "category": "leadership_hiring", "company": "Lonza",
+  "headline": "New Head of Global Supply Chain",
+  "event_date": "2026-09-02", "locations": ["Basel"],
+  "facts": [
+   {"text": "Lonza appoints Anna Muster as Head of Global Supply Chain (02.09.2026).", "evidence": ["E2"]},
+   {"text": "She will build a new integrated business planning team in Basel.", "evidence": ["E2"]}],
+  "job_implication": {"text": "A new integrated business planning team in Basel means S&OP and planning roles there.", "evidence": ["E2"]},
+  "window_days": {"min_days": 30, "max_days": 150}},
+ {"id": "G3", "category": "products_expansion", "company": "Lonza",
+  "headline": "Ten-year antibody manufacturing agreement",
+  "event_date": "2026-08-20", "locations": ["Visp"],
+  "facts": [
+   {"text": "Lonza has signed a ten-year manufacturing agreement with a US biotech company for a monoclonal antibody produced in Visp (20.08.2026).", "evidence": ["E3"]}],
+  "job_implication": {"text": "Long-term production in Visp supports demand for planning and operations staff.", "evidence": ["E3"]},
+  "window_days": {"min_days": 90, "max_days": 180}},
+ {"id": "G4", "category": "regulatory_market", "company": "Lonza",
+  "headline": "Warning on US tariffs",
+  "event_date": "2026-11-05", "locations": ["USA"],
+  "facts": [
+   {"text": "Lonza warned that US tariffs could weigh on demand from American customers in 2027 (05.11.2026).", "evidence": ["E4"]}],
+  "job_implication": {"text": "No direct hiring effect; a signal to watch for the 2027 plans.", "evidence": ["E4"]},
+  "window_days": {"min_days": 180, "max_days": 365}}
+]}

@@ -10,7 +10,7 @@ import pytest
 from bizintel.cli import EXIT_OK, main
 from bizintel.evidence import Evidence
 from bizintel.methodik import hierarchy, paragraphs
-from bizintel.runs import log_event, write_json
+from bizintel.runs import write_json
 from reference_run import build_reference_run
 
 
@@ -56,14 +56,47 @@ def test_values_come_from_the_run_log(run, capsys):
         assert escape(p) in page
 
 
+def insert_before(run, step, entries):
+    """Put log entries where a real run writes them: just before `step`'s passing entry."""
+    path = run / "run_log.jsonl"
+    lines = path.read_text("utf-8").splitlines()
+    at = next(i for i, line in enumerate(lines) if json.loads(line)["step"] == step)
+    ts = json.loads(lines[at])["ts"]
+    new = [json.dumps({"ts": e.pop("ts", ts), **e}, ensure_ascii=False) for e in entries]
+    path.write_text("\n".join([*lines[:at], *new, *lines[at:]]) + "\n", encoding="utf-8")
+
+
 def test_log_changes_change_the_text(run, capsys):
-    at = datetime(2026, 12, 7, 10, 0, tzinfo=UTC)
-    for claim in ("G1.facts[0]", "G2.facts[1]"):
-        log_event(run, "verify", "removed", now=at, claim=claim, reason="figure", text="x")
-    log_event(run, "check-narrative", "removed", now=at, item="trends[1]", reason="no claims")
-    log_event(run, "evidence-search", "ok", now=at, task="X01", scope="region")
-    log_event(run, "evidence-search", "limit", now=at, task="X02", used=31)
-    log_event(run, "rank", "ok", now=at, signals=15, merged=2, single_voice=1)
+    day2 = datetime(2026, 12, 7, 10, 0, tzinfo=UTC).isoformat()
+    removed = {"status": "removed", "reason": "figure", "text": "x"}
+    insert_before(
+        run,
+        "check-intent",
+        [
+            {
+                "ts": day2,
+                "step": "evidence-search",
+                "status": "ok",
+                "task": "X01",
+                "scope": "region",
+            },
+            {"ts": day2, "step": "evidence-search", "status": "limit", "task": "X02", "used": 31},
+        ],
+    )
+    insert_before(
+        run,
+        "verify",
+        [{"step": "verify", "claim": c, **removed} for c in ("G1.facts[0]", "G2.facts[1]")],
+    )
+    insert_before(
+        run, "check-narrative", [{"step": "check-narrative", "item": "trends[1]", **removed}]
+    )
+    lines = (run / "run_log.jsonl").read_text("utf-8").splitlines()
+    for i, line in enumerate(lines):
+        e = json.loads(line)
+        if e["step"] == "rank" and e["status"] == "ok":
+            lines[i] = json.dumps({**e, "merged": 2, "single_voice": 1})
+    (run / "run_log.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     text = render(run, capsys)["paragraphs"]
     assert text[0].startswith("Scan vom 06.12.2026 – 07.12.2026: 31 Websuchen")
     assert "3 Aussagen wurden dabei entfernt." in text[3]

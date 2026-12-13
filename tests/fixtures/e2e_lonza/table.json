@@ -1,0 +1,7 @@
+{"rows": [
+  {"ref": "G1", "label": "Visp biologics line", "roles": ["Supply Chain Planner", "Operations Manager"],
+   "action": "Search 'supply chain planning' on jobs.example for Visp this week"},
+  {"ref": "G2", "label": "Integrated business planning team", "roles": ["S&OP Planner", "Business Planning Lead"],
+   "action": "Set a job alert for 'integrated business planning' in Basel"},
+  {"ref": "P1", "label": "Alpenbio in Visp", "roles": ["Demand Planner", "S&OP Analyst"],
+   "action": "Apply directly on careers.alpenbio.example this week"}]}

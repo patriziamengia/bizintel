@@ -82,12 +82,13 @@ TEXT: dict[str, dict[str, Any]] = {
         "table": "Job Opportunity Prioritäten",
         "columns": ["Priorität", "Firma", "Signal", "Wahrscheinliche Rollen", "Fenster", "Aktion"],
         "plan_b_note": (
-            "Hinweis: {names} {verb} nicht auf der Watchlist. {pronoun} als Ausweichoptionen "
+            "Hinweis: {names} {verb} nicht auf der Watchlist. {pronoun} als {option} "
             "innerhalb des {radius} km Radius aufgeführt. Mit {commands} {verb2} sich aufnehmen."
         ),
         "methodik": "Methodik und Quellen",
         "register": "Quellenverzeichnis",
         "page": "Seite",
+        "empty": "leer (nur das Unternehmen dieses Laufs)",
         "and": "und",
     },
     "en": {
@@ -127,12 +128,13 @@ TEXT: dict[str, dict[str, Any]] = {
         "table": "Job Opportunity Priorities",
         "columns": ["Priority", "Company", "Signal", "Likely roles", "Window", "Action"],
         "plan_b_note": (
-            "Note: {names} {verb} not on the watchlist. {pronoun} listed as alternatives within "
+            "Note: {names} {verb} not on the watchlist. {pronoun} listed as {option} within "
             "the {radius} km radius. Add {obj} with {commands}."
         ),
         "methodik": "Method and Sources",
         "register": "Sources",
         "page": "Page",
+        "empty": "empty (only this run's company)",
         "and": "and",
     },
 }
@@ -284,6 +286,8 @@ def build_context(
     watch_line = f"{t['watchlist']}: {len(watch)} {word}" + (
         f" ({'; '.join(names)})" if names else ""
     )
+    if not watch:
+        watch_line = f"{t['watchlist']}: {t['empty']}"
 
     signals = inputs["signals"]
     counters = narrative["counters"]
@@ -316,6 +320,7 @@ def build_context(
                 names=_join(companies, t["and"]),
                 verb="stehen" if many else "steht",
                 pronoun="Sie sind" if many else "Es ist",
+                option="Ausweichoptionen" if many else "Ausweichoption",
                 radius=radius,
                 commands=_join(commands, t["and"]),
                 verb2="lassen" if many else "lässt",
@@ -325,6 +330,7 @@ def build_context(
                 names=_join(companies, t["and"]),
                 verb="are" if many else "is",
                 pronoun="They are" if many else "It is",
+                option="alternatives" if many else "an alternative",
                 radius=radius,
                 obj="them" if many else "it",
                 commands=_join(commands, t["and"]),

@@ -37,6 +37,10 @@ Start Claude Code in the repo folder (or open a Claude app session with this rep
 
 Give a company name (with role and place if you like) or a link to the job ad. You can also paste a job ad text into the same message. Run folders are written to `runs/`.
 
+Each run ends with the briefing as PDF and HTML in its run folder. `uv run bizintel list-runs`
+lists past runs and writes `runs/index.html`, an overview with links to every report.
+`uv run bizintel status <run>` shows which steps of a run are done.
+
 ## Development
 
 ```bash

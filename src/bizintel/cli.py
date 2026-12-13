@@ -10,12 +10,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from pydantic import TypeAdapter, ValidationError
 
-from bizintel import __version__, render
+from bizintel import __version__, pipeline, render
 from bizintel.collect import (
     CollectError,
     LimitReached,
@@ -89,6 +89,7 @@ from bizintel.runs import (
     new_run,
     read_log,
     require_run,
+    runs_dir,
     write_json,
 )
 from bizintel.scoring import classify_place, find_terms, load_rules, score_signals
@@ -222,7 +223,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
-    sub.add_parser("list-runs", help="List past runs. (T-19)")
+    st = sub.add_parser("status", help="Show which steps of a run are done and what is next.")
+    st.add_argument("run")
+
+    lr = sub.add_parser("list-runs", help="List past runs and write runs/index.html.")
+    lr.add_argument("--runs-dir", help="Where run folders are (default: ./runs).")
     return parser
 
 
@@ -1229,9 +1234,49 @@ def cmd_register(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_status(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+    except RunError as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    rows = pipeline.audit(run)
+    for r in rows:
+        detail = f" ({r['detail']})" if r["detail"] else ""
+        print(f"STEP {r['n']:>2}/{pipeline.SKILL_STEPS} {r['key']:<16} {r['state']}{detail}")
+    nxt = pipeline.next_step(rows)
+    if nxt:
+        print(f"NEXT step {nxt['n']}: {nxt['key']} ({nxt['label']})")
+    else:
+        print("OK all steps done")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
+def cmd_list_runs(args: argparse.Namespace) -> int:
+    root = runs_dir(args.runs_dir)
+    runs = pipeline.list_runs(root)
+    for r in runs:
+        report = f"; {r['pdf']}" if r["pdf"] else ""
+        role = f", {r['role']}" if r["role"] else ""
+        print(f"ROW {r['date']} {r['company']}{role}: {r['state']}{report}")
+        print(f"  {r['path']}")
+    if root.is_dir():
+        index = pipeline.write_index(root, datetime.now())
+        print(f"OK {len(runs)} runs; overview: {index}")
+    else:
+        print(f"OK no runs yet ({root} does not exist)")
+    return EXIT_OK
+
+
 def cmd_render(args: argparse.Namespace) -> int:
     try:
         run = require_run(args.run)
+        skipped = pipeline.problems_before(pipeline.audit(run), pipeline.RENDER)
+        if skipped:
+            raise render.RenderError(
+                "earlier steps are not done: " + "; ".join(skipped) + " (see `bizintel status`)"
+            )
         cfg = load_config()
         inputs = render.load_inputs(run)
         plan = json.loads((run / PLAN_FILE).read_text(encoding="utf-8"))
@@ -1273,6 +1318,8 @@ def cmd_render(args: argparse.Namespace) -> int:
         pdf=pdf_path.name if pdf_path else None,
         sources=len(inputs["register"]["entries"]),
     )
+    index = pipeline.write_index(run.parent, datetime.now())
+    print(f"OK overview: {index}")
     print(f"RUN {run}")
     return EXIT_OK
 
@@ -1315,6 +1362,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_plan(args)
     if args.command == "fetch-ad":
         return cmd_fetch_ad(args)
+    if args.command == "status":
+        return cmd_status(args)
+    if args.command == "list-runs":
+        return cmd_list_runs(args)
     print(f"'{args.command}' is not implemented yet.", file=sys.stderr)
     return 2
 

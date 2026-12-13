@@ -105,6 +105,8 @@ def build_reference_run(
             "limits": {"searches": 40, "fetches": 20},
         },
     )
+    write_json(run / "intent.json", {"company": "Roche", "role_title": None})
+    write_json(run / "target.json", ZURICH)
     log_research(run)
     (run / "evidence.jsonl").write_text(_evidence(), encoding="utf-8")
     shutil.copy(FX / "region" / "sites.json", run / "sites.json")
@@ -114,6 +116,12 @@ def build_reference_run(
         run / "signals.json",
         {"verified": {"date": DAY.isoformat(), "hash": signals_hash(signals)}, "signals": signals},
     )
+    # The fixture starts from checked files (the sample's signals, verified by hand), so the
+    # steps before `rank` are recorded as done. The Lonza end-to-end test runs them for real.
+    for step in ("check-intent", "check-job-ad", "plan", "evidence-add", "dates"):
+        log_event(run, step, "ok", fixture=True)
+    for step in ("check-signals", "verify"):
+        log_event(run, step, "ok", fixture=True)
     for step in ("rank", "score", "region", "summary"):
         _step(capsys, step, str(run))
     shutil.copy(FX / "narrative" / "narrative.json", run / "narrative.json")

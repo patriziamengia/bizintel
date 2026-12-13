@@ -204,7 +204,7 @@ def test_refuses_stale_register(run, capsys):
 
 def test_refuses_missing_register(run, capsys):
     (run / "register.json").unlink()
-    refused(run, capsys, "register.json is missing")
+    refused(run, capsys, "step 13 register is missing (missing register.json)")
 
 
 # --------------------------------------------------------------------------- follow-up runs

@@ -1,0 +1,16 @@
+{"language": "en",
+ "claims": [{"id": "N1", "text": "Swiss biotech companies raised CHF 1.2 billion in 2026, up 10% on the previous year.",
+             "evidence": ["E8"]}],
+ "key_insight": [
+   {"text": "Within 10 km of Visp, Lonza has one site: Lonza Visp, with about 3000 employees.", "claims": ["R1", "S1"]},
+   {"text": "Alpenbio AG in Visp is hiring a Demand Planner and an S&OP Analyst.", "claims": ["P1"]}],
+ "leads": [
+   {"lead": "G1", "sentences": [{"text": "Visp biologics line: Lonza will invest CHF 500 million in a new line that will create 300 jobs, including roles in supply chain planning and operations.", "claims": ["G1.facts[0]", "G1.facts[1]"]}]},
+   {"lead": "G3", "sentences": [{"text": "Antibody agreement: a ten-year manufacturing agreement keeps production in Visp.", "claims": ["G3.facts[0]"]}]},
+   {"lead": "G2", "sentences": [{"text": "Planning team in Basel: Anna Muster, the new Head of Global Supply Chain, will build an integrated business planning team in Basel.", "claims": ["G2.facts[0]", "G2.facts[1]"]}]},
+   {"lead": "plan_b", "sentences": [{"text": "Plan B in Visp: Alpenbio AG is hiring a Demand Planner and an S&OP Analyst.", "claims": ["P1"]}]}],
+ "industry_mood": [
+   {"text": "Swiss biotech companies raised CHF 1.2 billion in 2026, up 10% on the previous year.", "claims": ["N1"]},
+   {"text": "Lonza warned that US tariffs could weigh on demand from American customers in 2027.", "claims": ["G4.facts[0]"]}],
+ "trends": [
+   {"title": "Growth in Visp", "sentences": [{"text": "Both the new biologics line and the antibody agreement put production in Visp.", "claims": ["G1.facts[0]", "G3.facts[0]"]}]}]}

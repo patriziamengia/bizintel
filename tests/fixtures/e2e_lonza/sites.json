@@ -1,0 +1,4 @@
+{"sites": [{"company": "Lonza", "name": "Lonza Visp", "place": "Visp", "employees": 3000,
+            "functions": ["production", "quality", "supply chain"], "evidence": ["E6"]}],
+ "plan_b": [{"company": "Alpenbio AG", "place": "Visp", "roles": ["Demand Planner", "S&OP Analyst"],
+             "evidence": ["E7"]}]}
