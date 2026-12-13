@@ -1,0 +1,81 @@
+{
+  "rows": [
+    {
+      "ref": "G9",
+      "label": "ASPIRE S/4HANA Rollout",
+      "roles": [
+        "SAP FI/CO Analyst:in",
+        "Finance Process Lead",
+        "Commercial Finance Partner"
+      ],
+      "action": "Auf careers.roche.com nach 'ASPIRE' und 'location agnostic' filtern, diese Woche bewerben"
+    },
+    {
+      "ref": "G6",
+      "label": "RDT AI und Data Aufbau",
+      "roles": [
+        "ML Engineer",
+        "Data Platform Engineer",
+        "Finance Insights & Data Analyst"
+      ],
+      "action": "Job Alert Basel setzen, Hybridanteil im Erstgespräch klären"
+    },
+    {
+      "ref": "G1",
+      "label": "PathAI Integration",
+      "roles": [
+        "Integrationscontroller:in",
+        "M&A Finance",
+        "IT Integration Lead (Diagnostics)"
+      ],
+      "action": "Stellen in Rotkreuz und Basel beobachten, Warm Intro über Diagnostics Finance"
+    },
+    {
+      "ref": "G10",
+      "label": "Bau 51 Basel",
+      "roles": [
+        "Capex Controller:in",
+        "Projektcontrolling",
+        "OT/IT Spezialist:in"
+      ],
+      "action": "Pharma Technical Operations Stellen in Basel verfolgen"
+    },
+    {
+      "ref": "G11",
+      "label": "Launch Wilserdly",
+      "roles": [
+        "Commercial Finance Partner",
+        "Forecasting Analyst"
+      ],
+      "action": "Pharma Finance Business Partnering Rollen in Basel beobachten"
+    },
+    {
+      "ref": "G13",
+      "label": "US Onshoring",
+      "roles": [
+        "Transfer Pricing",
+        "Tax",
+        "Supply Chain Finance"
+      ],
+      "action": "Group Tax und Treasury Basel im Blick behalten"
+    },
+    {
+      "ref": "P1",
+      "label": "Finance Hub Glattpark",
+      "roles": [
+        "Finance",
+        "FP&A",
+        "Category Management"
+      ],
+      "action": "Direkt im Radius: jobs.takeda.com/zurich prüfen"
+    },
+    {
+      "ref": "P2",
+      "label": "Business Finance Zürich",
+      "roles": [
+        "Business Finance Manager"
+      ],
+      "action": "Direkt im Radius: Karriereseite prüfen"
+    }
+  ]
+}

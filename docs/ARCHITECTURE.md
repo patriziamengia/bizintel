@@ -290,6 +290,22 @@ sections below are marked where this changed them. Code still using the API is r
 - Fixed on the way: the verifier read "8% zu" as the plain number 8 (a `%` followed by a
   space or full stop was missed), so a percentage could match any 8 in the source.
 
+## Opportunity table (T-15)
+
+- The skill writes `table.json`: per row a `ref` (signal `G…` or Plan B `P…`), a short label,
+  likely roles and an action. `bizintel table <run>` (`src/bizintel/table.py`) adds what must
+  not be invented: priority, company, window ("0 bis 90 T." / "0–90 days", "laufend" /
+  "ongoing" for Plan B, which counts as MITTEL), claim ids and sources.
+- Checks: every HOCH signal has a row; no TIEF rows, unknown refs or duplicates; each role
+  shares a word with the row's verified claims (short words like IT, ML, M&A as whole words,
+  longer ones by stem, so "Integrationscontroller" matches "Integrationscontrolling"), else the
+  role is dropped and logged; each action is concrete (a quoted search term, a website, a time
+  frame, a place or a channel such as job alert, careers site, recruiter, intro), and any
+  website in it must belong to a source of this run (or the job ad), so no address is made up.
+- `table_checked.json`: rows HOCH, then MITTEL (by points), then Plan B; each row links to its
+  signal (or its checked Plan B entry) with claims and sources (job implication's sources
+  first). The table's `Quelle:` line uses the first source of each row, as in the sample.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

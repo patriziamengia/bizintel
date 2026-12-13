@@ -370,9 +370,37 @@ uv run bizintel check narrative <run>
 - `OK narrative`: tell the user in one line. A `NOTE lead … uses its verified claims` means the
   report shows that lead's claims as its text.
 
+## Step 12: opportunity table
+
+Write `<run>/table.json`, one row per opportunity, in the report language:
+
+```json
+{"rows": [{"ref": "G9", "label": "ASPIRE S/4HANA Rollout",
+           "roles": ["SAP FI/CO Analyst:in", "Finance Process Lead"],
+           "action": "Auf careers.roche.com nach 'ASPIRE' und 'location agnostic' filtern, diese Woche bewerben"},
+          {"ref": "P1", "label": "Finance Hub Glattpark", "roles": ["Finance", "FP&A"],
+           "action": "Direkt im Radius: jobs.takeda.com/zurich prüfen"}]}
+```
+
+- One row for **every HOCH signal**; MITTEL signals where there is a real opening; Plan B
+  employers (`P1`… from `region.json`). No TIEF signals.
+- `label`: a short name for the signal (max 40 characters).
+- `roles`: 1–4 likely roles, built from the words of the signal's facts and job implication.
+- `action`: what the user should do, concretely: a search term in quotes, a careers website, a
+  time frame ("diese Woche"), a place, or a channel (job alert, recruiter, warm intro). Only use
+  websites that are sources of this run.
+- Don't write priority, company, window or sources; the toolbox adds them.
+
+```bash
+uv run bizintel table <run>
+```
+
+`ERROR` lines: fix `table.json` and run again. `DROPPED` roles were not backed by the claims.
+`OK table`: tell the user in one line how many rows.
+
 ## Next steps
 
-Steps 12 onwards (priority table, report, email) are not built yet; they are added
-ticket by ticket (T-15 onwards in `BACKLOG.md`). After step 11, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified, ranked and scored signals, the region check and the checked summary are in place, give the run folder path, and say the remaining steps
+Steps 13 onwards (sources, report, email) are not built yet; they are added
+ticket by ticket (T-16 onwards in `BACKLOG.md`). After step 12, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified, ranked and scored signals, the region check, the checked summary and the opportunity table are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

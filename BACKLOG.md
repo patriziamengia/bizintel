@@ -185,7 +185,9 @@ Counters and Top 5 leads are computed by the toolbox. Key insight, Industry Mood
 
 #### T-15 · Opportunity priority table
 Build the table rows (Priorität, Firma, Signal, Wahrscheinliche Rollen, Fenster, Aktion). Actions must be concrete (e.g. "filter careers site for 'ASPIRE' and 'location agnostic', apply this week").
-**Acceptance:** Every row links back to at least one signal and its sources; the table has a `Quelle:` line.
+**Acceptance:**
+- [x] Every row links back to at least one signal and its sources (`link`, `claims`, `sources` per row; tested). Plan B rows, as in the sample, link to their checked Plan B entry in `region.json` and its sources instead of a signal
+- [x] The table has a `Quelle:` line: `table_checked.json` → `sources`, the first source of each row; T-16 numbers it and T-17 prints it
 
 ### Milestone E — Output
 

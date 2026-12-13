@@ -90,6 +90,7 @@ from bizintel.runs import (
 )
 from bizintel.scoring import classify_place, find_terms, load_rules, score_signals
 from bizintel.signals import SIGNALS_FILE, check_signals, drop_invalid
+from bizintel.table import TABLE_CHECKED_FILE, TABLE_FILE, TableIn, check_table
 from bizintel.verify import (
     VERDICTS_FILE,
     VERIFICATION_FILE,
@@ -205,6 +206,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sm = sub.add_parser("summary", help="Counters and the Top 5 job opportunity leads.")
     sm.add_argument("run")
+
+    tb = sub.add_parser("table", help="Check table.json and build the opportunity table.")
+    tb.add_argument("run")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -1124,6 +1128,52 @@ def cmd_check_narrative(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_table(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        evidence = load_evidence(run)
+        lang = load_config().language
+    except (RunError, CollectError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    data = _scored(run)
+    if data is None:
+        return EXIT_ERROR
+    path = run / TABLE_FILE
+    if not path.exists():
+        print(f"ERROR {TABLE_FILE} is missing")
+        return EXIT_ERROR
+    try:
+        table = TableIn.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValidationError as e:
+        _print_validation("table", e)
+        log_event(run, "table", "invalid", problems=len(e.errors()))
+        return EXIT_ERROR
+    ad_path = run / "job_ad.json"
+    ad_url = json.loads(ad_path.read_text("utf-8")).get("url") if ad_path.exists() else None
+    doc, problems, dropped = check_table(
+        table, data["signals"], _region(run), evidence, [ad_url] if ad_url else [], lang
+    )
+    for d in dropped:
+        log_event(run, "table", "dropped", what=d["what"], reason=d["reason"])
+        print(f"DROPPED {d['what']}: {d['reason']}")
+    if doc is None:
+        for p in problems:
+            print(f"ERROR {p}")
+        log_event(run, "table", "invalid", problems=len(problems))
+        return EXIT_ERROR
+    write_json(run / TABLE_CHECKED_FILE, doc)
+    for r in doc["rows"]:
+        print(
+            f"ROW {r['rank']}. {r['priority']} {r['company']} · {r['label']} · "
+            f"{', '.join(r['roles'])} · {r['window']} · {r['action']}"
+        )
+    log_event(run, "table", "ok", rows=len(doc["rows"]), dropped=len(dropped))
+    print(f"OK table: {len(doc['rows'])} rows; sources {', '.join(doc['sources'])}")
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -1142,6 +1192,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_evidence(args)
     if args.command == "verify":
         return cmd_verify(args)
+    if args.command == "table":
+        return cmd_table(args)
     if args.command == "summary":
         return cmd_summary(args)
     if args.command == "region":
