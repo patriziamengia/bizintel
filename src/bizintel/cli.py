@@ -43,6 +43,8 @@ from bizintel.job_ad import (
     now_date,
     target_region,
 )
+from bizintel.methodik import METHODIK_FILE, run_facts
+from bizintel.methodik import paragraphs as methodik_paragraphs
 from bizintel.narrative import (
     NARRATIVE_CHECKED_FILE,
     NARRATIVE_FILE,
@@ -1244,9 +1246,9 @@ def cmd_render(args: argparse.Namespace) -> int:
         return EXIT_ERROR
     today = now_date()
     lang = inputs["register"]["language"]
-    methodik = render.basic_methodik(
-        lang, plan.get("window") or {}, len(evidence), len(inputs["register"]["entries"])
-    )
+    facts = run_facts(run, plan, evidence, inputs["register"], inputs["region"])
+    methodik = methodik_paragraphs(facts, lang)
+    write_json(run / METHODIK_FILE, {"language": lang, "facts": facts, "paragraphs": methodik})
     context = render.build_context(
         inputs, plan=plan, cfg=cfg.model_dump(mode="json"), today=today, methodik=methodik
     )

@@ -418,28 +418,6 @@ def build_context(
     }
 
 
-def basic_methodik(lang: str, window: dict[str, Any], collected: int, cited: int) -> list[str]:
-    """The short method note; T-18 adds the full account from the run log."""
-    since = format_date_ch(date.fromisoformat(window["since"])) if window.get("since") else ""
-    until = format_date_ch(date.fromisoformat(window["until"])) if window.get("until") else ""
-    period = f" ({since} – {until})" if since and until else ""
-    if lang == "de":
-        return [
-            f"Ausgewertet wurden öffentlich zugängliche Quellen{period}: {thousands(collected)} "
-            f"Quellen gesammelt, davon {thousands(cited)} im Bericht zitiert.",
-            "Jede Aussage trägt mindestens eine nummerierte Quelle [n], jede Quelle ein Datum. "
-            "Aussagen ohne Beleg wurden nicht aufgenommen. Stützt sich eine Aussage auf eine "
-            "einzelne Bewertungs- oder Jobplattform, ist sie als Einzelstimme markiert.",
-        ]
-    return [
-        f"The briefing uses publicly available sources{period}: {thousands(collected)} sources "
-        f"collected, {thousands(cited)} of them cited in the report.",
-        "Every statement carries at least one numbered source [n], and every source has a date. "
-        "Statements without a source were left out. A statement resting on a single review or "
-        "job site is marked as a single voice.",
-    ]
-
-
 # --------------------------------------------------------------------------- output
 
 

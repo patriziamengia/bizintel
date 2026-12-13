@@ -21,8 +21,9 @@ Differences that are expected:
 - **Issuer.** The sample shows the ISA issuer block, the "ISA ·" prefix in the footer and a
   back page. These appear only when `issuer` is set in the config (test:
   `test_issuer_on_cover_footer_and_back_page`).
-- **Methodik.** Only the short method note for now; T-18 fills in the full account from the run
-  log (searches, fetches, source hierarchy, unreachable sources, distances note).
+- **Methodik.** Built from the run log (T-18): exact counts instead of "rund 30", the
+  hierarchy names the cited publishers of this run, and the follow-up note describes the date
+  window used by this toolbox (no `seen_signals` list).
 - **Page count.** 9 pages instead of 10: no back page without an issuer.
 
 Regenerate: build the fixture with `build_reference_run(..., render=True)`, then convert both

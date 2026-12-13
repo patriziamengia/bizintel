@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +19,8 @@ import pytest
 
 from bizintel import cli
 from bizintel.cli import EXIT_OK, main
-from bizintel.runs import write_json
+from bizintel.research_plan import SCOPES
+from bizintel.runs import log_event, write_json
 from bizintel.verify import signals_hash
 
 FX = Path(__file__).parent / "fixtures"
@@ -46,6 +47,26 @@ def _evidence() -> str:
     ]
     extra = (FX / "narrative" / "evidence_extra.jsonl").read_text("utf-8").splitlines()
     return "\n".join([*ref, *region, *extra]) + "\n"
+
+
+def log_research(run: Path) -> None:
+    """The research part of the run log, as the sample's Methodik describes it: about 30 web
+    searches across all scopes, 3 page reads, kununu not readable."""
+    at = datetime(2026, 12, 6, 9, 0, tzinfo=UTC)
+    scopes = [*SCOPES * 5][:30]
+    for i, scope in enumerate(scopes):
+        log_event(run, "evidence-search", "ok", now=at, task=f"S{i + 1:02d}", scope=scope)
+    for i in range(3):
+        log_event(run, "evidence-fetch", "ok", now=at, task=f"F{i + 1:02d}", url=f"https://x/{i}")
+    log_event(
+        run,
+        "evidence-unreachable",
+        "ok",
+        now=at,
+        task="F04",
+        url="https://www.kununu.com/ch/roche",
+        reason="HTTP 403",
+    )
 
 
 def _step(capsys, *argv: str) -> str:
@@ -81,8 +102,10 @@ def build_reference_run(
             "function_focus": ["IT", "Finance"],
             "region": ZURICH,
             "window": {"kind": "first_run", "since": "2025-12-06", "until": "2026-12-06"},
+            "limits": {"searches": 40, "fetches": 20},
         },
     )
+    log_research(run)
     (run / "evidence.jsonl").write_text(_evidence(), encoding="utf-8")
     shutil.copy(FX / "region" / "sites.json", run / "sites.json")
     doc = json.loads((FX / "scoring" / "reference_signals.json").read_text("utf-8"))

@@ -213,7 +213,9 @@ Jinja2 templates + WeasyPrint. Cover page, running header with page numbers, pri
 #### T-18 · Methodik section and run metadata
 Auto-fill: scan date, number of searches and fetches, source hierarchy, unreachable sources, run type (first run / follow-up), approximate distances note, "researched with Claude Code".
 *(added 12.12., from T-13)* When `region.json` has distances, add "Distanzangaben zu Standorten sind Näherungswerte" / "Distances to sites are approximate".
-**Acceptance:** Values come from the run log kept by the toolbox, not from Claude's text.
+**Acceptance:**
+- [x] Values come from the run log kept by the toolbox, not from Claude's text (`src/bizintel/methodik.py`; facts and text stored in `methodik.json`; test: changing the log changes the text)
+- [x] Scan date(s), searches and page reads (from the log), scopes covered, sources collected and cited, source hierarchy (from the cited sources' types), unreachable pages, run type and window, removed and merged items, limits reached, distances note (only when `region.json` has distances), "Recherchiert mit Claude Code" / "Researched with Claude Code"; DE and EN
 
 ### Milestone F — Skill and follow-up runs
 

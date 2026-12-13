@@ -414,13 +414,14 @@ store` means a hand-over file was edited by hand; tell the user and stop.
 uv run bizintel render <run>
 ```
 
-It builds the briefing as HTML and PDF in the run folder. Nothing to write. `ERROR` lines mean
+It builds the briefing as HTML and PDF in the run folder, with the Methodik section filled in
+from the run log (`methodik.json`). Nothing to write: never describe the method yourself. `ERROR` lines mean
 a hand-over file changed after its check (for example `signals.json changed after
 verification`): run the step the message names again, then render again. Never edit the HTML
 or PDF by hand. `OK pdf`: tell the user the file name.
 
 ## Next steps
 
-Steps 15 onwards (full Methodik, email) are not built yet; they are added ticket by ticket
-(T-18 onwards in `BACKLOG.md`). After step 14, give the user the paths of the PDF and HTML in
+Steps 15 onwards (email) are not built yet; they are added ticket by ticket
+(T-19 onwards in `BACKLOG.md`). After step 14, give the user the paths of the PDF and HTML in
 the run folder and say the email step isn't available yet. Then stop.

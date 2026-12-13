@@ -348,6 +348,20 @@ sections below are marked where this changed them. Code still using the API is r
 - `tests/reference_run.py` builds a full run from the sample's content through the real
   commands; `docs/render/` holds the page-by-page comparison with the sample.
 
+## Methodik (T-18)
+
+- `src/bizintel/methodik.py`, called by `bizintel render`. `run_facts()` reads only files the
+  toolbox wrote: the run log (`evidence-search` / `evidence-fetch` / `fetch-ad` entries for the
+  scan dates, counts and scopes; `evidence-unreachable`; `limit` entries; `verify removed`,
+  `check-signals dropped`, `check-narrative removed`; `rank ok` for merges and single voices),
+  `plan.json` (run type, window, limits), the evidence store and `register.json` (collected and
+  cited sources; the hierarchy groups the cited sources by type, best first, with up to three
+  publishers each) and `region.json` (distances note).
+- `paragraphs()` turns the facts into the DE or EN text. Facts and text are written to
+  `methodik.json` in the run folder, so every number can be traced back.
+- The Methodik describes the run itself, not the company, so it has no `Quelle:` line (as in
+  the sample).
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).
