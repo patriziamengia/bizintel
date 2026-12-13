@@ -193,12 +193,15 @@ Build the table rows (Priorität, Firma, Signal, Wahrscheinliche Rollen, Fenster
 
 #### T-16 · Source register and citation numbering
 Number sources in order of first appearance (`[1]`, `[2]`, …). Format: `[n] Publisher (Type): Title (date). URL`. Use `abgerufen TT.MM.JJJJ` when there is no publication date. Inline `Quelle:` lines show `[n] Publisher, date`.
-**Acceptance:** No unused sources in the register; no citation without a register entry (test).
+**Acceptance:**
+- [x] No unused sources in the register (only cited sources are numbered; test with the sample's unused source [31])
+- [x] No citation without a register entry (a citation of an unknown id stops `bizintel register`; every number in every `Quelle:` line has an entry; tests)
 
 #### T-17 · HTML/PDF renderer matching the reference
 Jinja2 templates + WeasyPrint. Cover page, running header with page numbers, priority badges (HOCH/MITTEL/TIEF colour-coded), counters on the summary page, signal cards, priority table, Methodik, source register, back-cover issuer block. Swiss German conventions (`ss` not `ß`, dates `TT.MM.JJJJ`, thousands separator `'`).
 *(added 12.12., from T-10)* The renderer refuses `signals.json` without a `verified` block whose hash matches the signals.
 *(added 12.12., from T-11)* Prints "Einzelstimme" / "single voice" next to claims with `single_voice: true`, numbers sources `[n]` in order of first citation, and requires the `ranked` block.
+*(added 13.12., from T-16)* Prints the `Quelle:` lines and the register from `register.json` as they are; numbers no sources itself.
 **Acceptance:** Render a fixture briefing built from the reference PDF's content and compare it with the sample page by page (visual check documented with screenshots in `docs/`). File name: `BizIntel_<Sector>_<Company>_<Focus>_<Region>_<YYYY-MM-DD>.pdf`.
 
 #### T-18 · Methodik section and run metadata

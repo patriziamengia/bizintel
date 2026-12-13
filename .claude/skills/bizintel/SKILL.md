@@ -398,9 +398,19 @@ uv run bizintel table <run>
 `ERROR` lines: fix `table.json` and run again. `DROPPED` roles were not backed by the claims.
 `OK table`: tell the user in one line how many rows.
 
+## Step 13: source register
+
+```bash
+uv run bizintel register <run>
+```
+
+It numbers the cited sources in the order they appear in the report and builds every
+`Quelle:` line and the register. Nothing to write. An `ERROR … is cited but not in the evidence
+store` means a hand-over file was edited by hand; tell the user and stop.
+
 ## Next steps
 
-Steps 13 onwards (sources, report, email) are not built yet; they are added
-ticket by ticket (T-16 onwards in `BACKLOG.md`). After step 12, tell the user the request, the
-job ad, the research plan, the dated evidence and the verified, ranked and scored signals, the region check, the checked summary and the opportunity table are in place, give the run folder path, and say the remaining steps
+Steps 14 onwards (report, email) are not built yet; they are added
+ticket by ticket (T-17 onwards in `BACKLOG.md`). After step 13, tell the user the request, the
+job ad, the research plan, the dated evidence and the verified, ranked and scored signals, the region check, the checked summary, the opportunity table and the source register are in place, give the run folder path, and say the remaining steps
 aren't available yet. Then stop.

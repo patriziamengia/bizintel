@@ -67,6 +67,7 @@ from bizintel.region import (
     signal_places,
     unknown_ids,
 )
+from bizintel.register import REGISTER_FILE, build_register, register_problems, report_blocks
 from bizintel.request_parser import JobAdSource, finalize_intent
 from bizintel.research_plan import (
     EXTRA_FILE,
@@ -209,6 +210,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     tb = sub.add_parser("table", help="Check table.json and build the opportunity table.")
     tb.add_argument("run")
+
+    rr = sub.add_parser("register", help="Number the sources and build the Quelle: lines.")
+    rr.add_argument("run")
 
     add = sub.add_parser("add", help="Add a company to the watchlist. (T-20)")
     add.add_argument("company")
@@ -1174,6 +1178,51 @@ def cmd_table(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_register(args: argparse.Namespace) -> int:
+    try:
+        run = require_run(args.run)
+        evidence = load_evidence(run)
+        lang = load_config().language
+    except (RunError, CollectError, ConfigError) as e:
+        print(f"ERROR {e}")
+        return EXIT_ERROR
+    data = _scored(run)
+    if data is None:
+        return EXIT_ERROR
+    missing = [f for f in (NARRATIVE_CHECKED_FILE, TABLE_CHECKED_FILE) if not (run / f).exists()]
+    if missing:
+        print(f"ERROR missing {', '.join(missing)}; run `check narrative` and `table` first")
+        return EXIT_ERROR
+    narrative = json.loads((run / NARRATIVE_CHECKED_FILE).read_text(encoding="utf-8"))
+    table = json.loads((run / TABLE_CHECKED_FILE).read_text(encoding="utf-8"))
+    if narrative.get("language") != lang:
+        print(
+            f"WARNING narrative is in '{narrative.get('language')}', the report in '{lang}' "
+            "(language in the config)"
+        )
+    blocks = report_blocks(narrative, data["signals"], table)
+    register, problems = build_register(blocks, evidence, lang)
+    if register is None:
+        for p in problems:
+            print(f"ERROR {p}")
+        log_event(run, "register", "invalid", problems=len(problems))
+        return EXIT_ERROR
+    problems = register_problems(register, blocks)
+    if problems:  # cannot happen by construction; kept as a guard
+        for p in problems:
+            print(f"ERROR {p}")
+        return EXIT_ERROR
+    write_json(run / REGISTER_FILE, register)
+    unused = len(evidence) - len(register["entries"])
+    log_event(run, "register", "ok", sources=len(register["entries"]), not_cited=unused)
+    print(
+        f"OK register: {len(register['entries'])} sources numbered; "
+        f"{unused} collected sources are not cited and stay out"
+    )
+    print(f"RUN {run}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -1192,6 +1241,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_evidence(args)
     if args.command == "verify":
         return cmd_verify(args)
+    if args.command == "register":
+        return cmd_register(args)
     if args.command == "table":
         return cmd_table(args)
     if args.command == "summary":

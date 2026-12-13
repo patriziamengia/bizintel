@@ -306,6 +306,24 @@ sections below are marked where this changed them. Code still using the API is r
   signal (or its checked Plan B entry) with claims and sources (job implication's sources
   first). The table's `Quelle:` line uses the first source of each row, as in the sample.
 
+## Source register (T-16)
+
+- `bizintel register <run>` (`src/bizintel/register.py`) lists every block that has a
+  `Quelle:` line in report order: key insight, Top 5 leads, Industry Mood, each signal by
+  category (Funding/M&A/Finance, Leadership/Hiring, Products/Expansion, Regulatory/Market) in
+  `signals.json` order, the trends, the opportunity table, and later Methodik (T-18, passed in
+  as extra blocks). Sources are numbered by first appearance.
+- Entry: `[n] Publisher (Type): Title (date). URL`; inline: `[n] Publisher (Type), date`, as in
+  the sample. The type is shown for press releases, ad hoc notices, the commercial register
+  and review sites (DE: Medienmitteilung, Ad hoc Mitteilung, Handelsregister,
+  Bewertungsportal). The date keeps its precision (`22.10.2026`, `05.2026`, `2026`); without
+  one: `abgerufen 06.12.2026` / `retrieved …`. DE always "Quelle:", EN "Source:"/"Sources:".
+- Only cited sources are numbered; collected but uncited evidence stays out. A citation of an
+  id not in the evidence store stops the command. `register_problems` re-checks both rules.
+- `register.json`: `numbers` (evidence id → n), `entries`, `quelle` (block → numbers and line).
+- `tests/fixtures/reference/evidence.jsonl`: the sample's 32 register entries as evidence
+  (`E<n>` = `[n]`), for T-17 and T-22.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).
