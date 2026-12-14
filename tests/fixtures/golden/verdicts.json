@@ -1,0 +1,72 @@
+[
+ {
+  "claim": "G1.job_implication",
+  "verdict": "supported",
+  "reason": "PathAI deal and Diagnostics integration in E2/E3 imply integration finance and IT work"
+ },
+ {
+  "claim": "G2.job_implication",
+  "verdict": "supported",
+  "reason": "E1: +6% CER but +1% in CHF; the FX gap is a finance topic"
+ },
+ {
+  "claim": "G3.job_implication",
+  "verdict": "supported",
+  "reason": "E4: SAGA is a US deal; relevance for Zürich only via group functions"
+ },
+ {
+  "claim": "G4.job_implication",
+  "verdict": "supported",
+  "reason": "E5/E6: savings programme; pressure on support functions follows"
+ },
+ {
+  "claim": "G5.job_implication",
+  "verdict": "supported",
+  "reason": "E7/E8: layoffs in South San Francisco, no Swiss site named"
+ },
+ {
+  "claim": "G6.job_implication",
+  "verdict": "supported",
+  "reason": "E9/E11: AI and data roles advertised, Basel named"
+ },
+ {
+  "claim": "G7.job_implication",
+  "verdict": "supported",
+  "reason": "E12: board nomination only"
+ },
+ {
+  "claim": "G8.job_implication",
+  "verdict": "supported",
+  "reason": "E13: appointment for North America"
+ },
+ {
+  "claim": "G9.job_implication",
+  "verdict": "supported",
+  "reason": "E14/E16: S/4HANA go-live, rollout to affiliates, SAP finance roles"
+ },
+ {
+  "claim": "G10.job_implication",
+  "verdict": "supported",
+  "reason": "E17: CHF 790 million building in Basel"
+ },
+ {
+  "claim": "G11.job_implication",
+  "verdict": "supported",
+  "reason": "E18: two FDA approvals, launch phase"
+ },
+ {
+  "claim": "G12.job_implication",
+  "verdict": "supported",
+  "reason": "E30: US plant investment"
+ },
+ {
+  "claim": "G13.job_implication",
+  "verdict": "supported",
+  "reason": "E19/E20: US pricing deal and onshoring pressure"
+ },
+ {
+  "claim": "G14.job_implication",
+  "verdict": "supported",
+  "reason": "E21: litigation settled"
+ }
+]

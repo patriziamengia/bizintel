@@ -1,0 +1,132 @@
+{
+  "language": "de",
+  "claims": [
+    {
+      "id": "N1",
+      "text": "Novartis meldete für Q3 2026 +4% Umsatz und hob die Gewinnprognose an.",
+      "evidence": [
+        "E27"
+      ]
+    }
+  ],
+  "key_insight": [
+    {
+      "text": "Im Radius von 10 km um Zürich betreibt Roche nur einen Standort: Pharma R&D Zurich (Roche Glycart AG) in Schlieren mit rund 185 Mitarbeitenden.",
+      "claims": [
+        "R1",
+        "S1"
+      ]
+    },
+    {
+      "text": "IT und Finance Stellen entstehen fast ausschliesslich in Basel/Kaiseraugst und Rotkreuz, beide ausserhalb des Radius.",
+      "claims": [
+        "R2"
+      ]
+    },
+    {
+      "text": "Realistische Wege sind ortsunabhängig ausgeschriebene Rollen (z.B. ASPIRE).",
+      "claims": [
+        "R3"
+      ]
+    }
+  ],
+  "leads": [
+    {
+      "lead": "G9",
+      "sentences": [
+        {
+          "text": "ASPIRE (SAP S/4HANA): Hauptsitz seit 10.08.2026 live, Rollout in Affiliates läuft.",
+          "claims": [
+            "G9.facts[0]",
+            "G9.job_implication"
+          ]
+        }
+      ]
+    },
+    {
+      "lead": "G6",
+      "sentences": [
+        {
+          "text": "Roche Digital Technology: Neue AI und Data Einheiten, Welle an AI Stellen im Oktober 2026, Schwerpunkt Basel.",
+          "claims": [
+            "G6.facts[0]",
+            "G6.facts[1]",
+            "G6.job_implication"
+          ]
+        }
+      ]
+    },
+    {
+      "lead": "G1",
+      "sentences": [
+        {
+          "text": "PathAI Integration: Abschluss im zweiten Halbjahr 2026, danach Integrationscontrolling und Systemintegration in Diagnostics.",
+          "claims": [
+            "G1.facts[1]",
+            "G1.job_implication"
+          ]
+        }
+      ]
+    },
+    {
+      "lead": "G11",
+      "sentences": [
+        {
+          "text": "Launch Wilserdly: Zwei FDA Zulassungen im November 2026 bringen Bedarf in Commercial Finance und Forecasting.",
+          "claims": [
+            "G11.facts[0]",
+            "G11.job_implication"
+          ]
+        }
+      ]
+    },
+    {
+      "lead": "plan_b",
+      "sentences": [
+        {
+          "text": "Plan B im Radius: Takeda (Glattpark, Opfikon) und Novo Nordisk Schweiz (Zürich) schreiben Finance Rollen aus.",
+          "claims": [
+            "P1",
+            "P2"
+          ]
+        }
+      ]
+    }
+  ],
+  "industry_mood": [
+    {
+      "text": "Die Schweizer Pharma ist operativ stark, aber kostenbewusst.",
+      "claims": [
+        "G2.facts[1]",
+        "G4.facts[0]"
+      ]
+    },
+    {
+      "text": "Roche wächst 2026 um rund 6% zu konstanten Kursen.",
+      "claims": [
+        "G2.facts[0]"
+      ]
+    },
+    {
+      "text": "Novartis meldete für Q3 2026 +4% Umsatz und hob die Gewinnprognose an.",
+      "claims": [
+        "N1"
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "title": "Muster über die Signale hinweg",
+      "sentences": [
+        {
+          "text": "Mit ASPIRE, dem RDT Umbau und der PathAI Übernahme laufen drei grosse Daten und Systemthemen parallel.",
+          "claims": [
+            "G9.facts[0]",
+            "G6.facts[0]",
+            "G1.facts[0]"
+          ]
+        }
+      ]
+    }
+  ]
+}

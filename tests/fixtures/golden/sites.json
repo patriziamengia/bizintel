@@ -1,0 +1,26 @@
+{
+  "sites": [
+    {
+      "company": "Roche",
+      "name": "Roche Glycart AG (Pharma R&D Zurich)",
+      "place": "Schlieren",
+      "employees": 185,
+      "functions": ["Forschung"],
+      "evidence": ["E23", "E24"]
+    }
+  ],
+  "plan_b": [
+    {
+      "company": "Takeda",
+      "place": "Glattpark",
+      "roles": ["Finance"],
+      "evidence": ["E25"]
+    },
+    {
+      "company": "Novo Nordisk",
+      "place": "Zürich",
+      "roles": ["Business Finance Manager"],
+      "evidence": ["E26"]
+    }
+  ]
+}

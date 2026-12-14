@@ -410,6 +410,17 @@ hand-over files in `cli.HANDOVER_FILES` (`intent.json`, `job_ad.json`, `plan_ext
 `tests/test_cli.py` keeps this true: `--help` lists every command, every command and action is
 called in some test, and SKILL.md names only existing commands and only hand-over files.
 
+## Golden test (T-22)
+
+`tests/test_golden.py` replays the sample briefing as a run: `tests/fixtures/golden/` holds the
+sample's 32 sources as evidence and the files Claude Code would hand over (signals, verdicts,
+sites, narrative, narrative verdicts, table). A module fixture runs every command from
+`new-run` to `render` once, with `socket` connect/resolve patched to fail, and the tests check
+the outcome against the sample: categories, per-signal priorities, leads, citations, dates,
+register, file name. Differences are asserted, not hidden: G15 is outside the window and
+dropped, three unsupported table roles are dropped, and only cited sources are numbered. CI
+(`.github/workflows/ci.yml`) installs Pango for WeasyPrint and runs ruff and pytest.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

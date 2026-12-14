@@ -1,0 +1,27 @@
+[
+ {
+  "claim": "key_insight[0]",
+  "verdict": "supported",
+  "reason": "E23/E24: Schlieren site, about 185 employees; the only site in the radius"
+ },
+ {
+  "claim": "leads.G6[0]",
+  "verdict": "supported",
+  "reason": "facts and implication of G6: new AI and data units, AI roles, Basel"
+ },
+ {
+  "claim": "leads.plan_b[0]",
+  "verdict": "supported",
+  "reason": "E25 Takeda Glattpark, E26 Novo Nordisk Business Finance Manager Zürich"
+ },
+ {
+  "claim": "industry_mood[0]",
+  "verdict": "supported",
+  "reason": "growth confirmed (G2) plus savings programme (G4)"
+ },
+ {
+  "claim": "trends[0][0]",
+  "verdict": "supported",
+  "reason": "ASPIRE, RDT and PathAI are all in the cited claims"
+ }
+]

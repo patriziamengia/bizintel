@@ -246,7 +246,11 @@ Store reported signal/source fingerprints in `seen_signals`. A follow-up run for
 
 #### T-22 · Golden test against the reference briefing
 Build a fixture evidence set from the 32 sources listed in the reference PDF, plus fixture `signals.json`, `verdicts.json` and `narrative.json` in place of Claude Code's work, and run the toolbox offline. Check: four categories present, priority counts plausible, every claim cited, every source dated, register complete.
-**Acceptance:** Runs in CI without network.
+**Acceptance:**
+- [x] Fixtures in `tests/fixtures/golden/`: the sample's 32 sources as evidence (`E<n>` = `[n]`), its 15 signals, verdicts, sites, narrative, narrative verdicts and table; the run goes through every command from `new-run` to `render` and `status` (all 15 steps done), report file name as the sample's
+- [x] Four categories present; priorities equal the sample's for every kept signal (3 HOCH, 5 MITTEL, 6 TIEF; same Top 4 leads); every claim and every `Quelle:` block cited; every register entry has a date (or `abgerufen`) and a URL; register complete (`register_problems` empty, only the sample's own sources)
+- [x] Runs in CI without network: `tests/test_golden.py` blocks sockets for the whole run (a guard test proves the block trips); `.github/workflows/ci.yml` runs lint and all tests
+- Found by the golden run: the sample itself shows G15 (02.12.2025), four days outside its 12-month window; the toolbox drops it. Three table roles without support in their claims are dropped. The register cites 27 sources, not 32 (the other five back no statement).
 
 #### T-23 · Live smoke test
 One real run of `/bizintel do a background check for the Lonza Head S&OP and Operational Excellence ad, Basel` in Claude Code (paste ad text). Note how much of the Claude plan's usage it took. Review the output by hand against the checklist in Section 5.

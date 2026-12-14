@@ -52,4 +52,8 @@ uv run ruff check .          # lint
 uv run ruff format .         # format
 ```
 
+The tests run offline. `tests/test_golden.py` runs the whole toolbox on the sample briefing's
+own material (`tests/fixtures/golden/`) and fails on any network access. GitHub Actions
+(`.github/workflows/ci.yml`) runs lint and all tests on every push to `main`.
+
 `.claude/settings.json` lets Claude Code run the toolbox commands without asking. Run outputs in `runs/` are git-ignored.
