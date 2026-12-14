@@ -237,7 +237,10 @@ Store reported signal/source fingerprints in `seen_signals`. A follow-up run for
 
 #### T-21 · CLI
 *(changed 12.12.)* The CLI is the toolbox the skill calls: `new-run`, `check <step>`, `evidence add|unreachable`, `fetch-ad`, `verify`, `score`, `render`, `add <Company>`, `list-runs`, with `--radius 10` and `--lang de|en` on `new-run`. Each command prints short, plain results that the skill can act on.
-**Acceptance:** `bizintel --help` lists every command; every command has a test; the skill uses no other way to write into the run folder.
+**Acceptance:**
+- [x] `bizintel --help` lists every command (17: `new-run`, `check`, `fetch-ad`, `plan`, `evidence`, `dates`, `verify`, `rank`, `score`, `region`, `summary`, `table`, `register`, `render`, `add`, `status`, `list-runs`); `new-run` takes `--radius` and `--lang de|en` (`tests/test_cli.py`)
+- [x] Every command has a test, down to each `check <step>` and `evidence <action>`; `test_every_command_has_a_test` fails when a new command has none
+- [x] The skill uses no other way to write into the run folder: `cli.HANDOVER_FILES` lists the nine hand-over files and the command that checks each; a test proves SKILL.md writes only those, calls only existing commands and pipes data only into `bizintel` (no shell redirects into `<run>`)
 
 ### Milestone G — Quality
 

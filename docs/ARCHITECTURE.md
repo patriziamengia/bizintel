@@ -400,6 +400,16 @@ sections below are marked where this changed them. Code still using the API is r
 - `bizintel add` adds a watchlist entry with optional subsidiaries and aliases, through the
   same validation as the config file.
 
+## CLI contract (T-21)
+
+The `bizintel` CLI is the only way the skill touches a run folder. The skill writes the nine
+hand-over files in `cli.HANDOVER_FILES` (`intent.json`, `job_ad.json`, `plan_extra.json`,
+`signals.json`, `verdicts.json`, `sites.json`, `narrative.json`, `narrative_verdicts.json`,
+`table.json`); each is read and checked by the command named there. Evidence goes in on stdin
+(`evidence add`); every other file is written by the toolbox and never edited by hand.
+`tests/test_cli.py` keeps this true: `--help` lists every command, every command and action is
+called in some test, and SKILL.md names only existing commands and only hand-over files.
+
 ## Open items
 
 - Reference PDF is in `docs/reference/` (used by T-17 and T-22).

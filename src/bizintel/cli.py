@@ -109,6 +109,20 @@ from bizintel.verify import (
 
 EXIT_OK, EXIT_ERROR, EXIT_QUESTION, EXIT_LIMIT = 0, 1, 3, 4
 
+# The only files the skill writes into a run folder itself, and the command that reads and
+# checks each one. Everything else in a run folder is written by the toolbox.
+HANDOVER_FILES: dict[str, str] = {
+    "intent.json": "check intent",
+    JOB_AD_FILE: "check job-ad",
+    EXTRA_FILE: "plan",
+    SIGNALS_FILE: "check signals",
+    VERDICTS_FILE: "verify --apply",
+    SITES_FILE: "region",
+    NARRATIVE_FILE: "check narrative",
+    NARRATIVE_VERDICTS_FILE: "check narrative",
+    TABLE_FILE: "table",
+}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
